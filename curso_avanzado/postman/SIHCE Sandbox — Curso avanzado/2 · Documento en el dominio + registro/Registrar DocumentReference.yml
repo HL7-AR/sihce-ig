@@ -1,0 +1,77 @@
+info:
+  name: Registrar DocumentReference
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base}}/DocumentReference"
+  headers:
+    - name: Accept
+      value: application/fhir+json
+    - name: X-Road-Client
+      value: "{{xroad}}"
+    - name: Content-Type
+      value: application/fhir+json
+  body:
+    type: json
+    data: |-
+      {
+        "resourceType": "DocumentReference",
+        "meta": {
+          "profile": [
+            "http://sihce.gob.ar/StructureDefinition/DocumentReferenceSIHCE"
+          ]
+        },
+        "status": "current",
+        "type": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "18842-5",
+              "display": "Discharge summary"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/{{pid}}"
+        },
+        "identifier": [
+          {
+            "system": "{{dominio}}/documento",
+            "value": "EP-2026-0001"
+          }
+        ],
+        "date": "2026-12-05T10:00:00-03:00",
+        "custodian": {
+          "identifier": {
+            "system": "{{dominio}}",
+            "value": "{{slug}}"
+          },
+          "display": "Hospital alumno {{nn}}"
+        },
+        "content": [
+          {
+            "attachment": {
+              "url": "{{pdfUrl}}",
+              "contentType": "application/pdf",
+              "title": "Epicrisis EP-2026-0001"
+            }
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test('HTTP 201', () => expect(res.getStatus()).to.equal(201));
+        bru.setCollectionVar('docId', res.getBody().id);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

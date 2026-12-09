@@ -1,0 +1,198 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "ConsentSIHCE",
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm",
+      "valueInteger": 3
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
+      "valueCode": "trial-use"
+    }
+  ],
+  "url": "http://sihce.gob.ar/StructureDefinition/ConsentSIHCE",
+  "version": "2.0.0",
+  "name": "ConsentSIHCE",
+  "title": "Consentimiento de paciente SIHCE",
+  "status": "active",
+  "date": "2026-09-17T00:00:00-03:00",
+  "publisher": "SIHCE Development Team",
+  "description": "Preferencias de privacidad del paciente en la red SIHCE (FHIR R4). Etapa 1: provision.type permit/deny (opt-in/out general). Etapa 2: provision.provision con actor Organization (hospital). Etapa 3: securityLabel normal o confidential (obligatorio y explícito).",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "code": "AR",
+          "system": "urn:iso:std:iso:3166",
+          "display": "Argentina"
+        }
+      ]
+    }
+  ],
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Consent",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Consent",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Consent.status",
+        "path": "Consent.status",
+        "patternCode": "active",
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.scope",
+        "path": "Consent.scope",
+        "patternCodeableConcept": {
+          "coding": [
+            {
+              "code": "patient-privacy",
+              "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+              "display": "Privacy Consent"
+            }
+          ]
+        },
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.category",
+        "path": "Consent.category",
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.category.coding",
+        "path": "Consent.category.coding",
+        "min": 1,
+        "max": "1",
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.category.coding.system",
+        "path": "Consent.category.coding.system",
+        "min": 1,
+        "patternUri": "http://loinc.org",
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.category.coding.code",
+        "path": "Consent.category.coding.code",
+        "min": 1,
+        "patternCode": "59284-0",
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.category.coding.display",
+        "path": "Consent.category.coding.display",
+        "patternString": "Consent Document"
+      },
+      {
+        "id": "Consent.patient",
+        "path": "Consent.patient",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.patient.reference",
+        "path": "Consent.patient.reference",
+        "short": "Patient/{idPersonaGlobal}",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.dateTime",
+        "path": "Consent.dateTime",
+        "short": "Fecha del registro o actualización del consentimiento",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.provision",
+        "path": "Consent.provision",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.provision.type",
+        "path": "Consent.provision.type",
+        "short": "permit = opt-in general; deny = opt-out (anula accesos previos)",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.provision.provision",
+        "path": "Consent.provision.provision",
+        "short": "Autorizaciones por hospital (etapas 2–3)",
+        "type": [
+          {
+            "code": "BackboneElement"
+          }
+        ],
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.provision.provision.actor",
+        "path": "Consent.provision.provision.actor",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.provision.provision.actor.role",
+        "path": "Consent.provision.provision.actor.role",
+        "patternCodeableConcept": {
+          "coding": [
+            {
+              "code": "IRCP",
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType"
+            }
+          ]
+        },
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.provision.provision.actor.reference",
+        "path": "Consent.provision.provision.actor.reference",
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.provision.provision.actor.reference.type",
+        "path": "Consent.provision.provision.actor.reference.type",
+        "min": 1,
+        "patternUri": "Organization",
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.provision.provision.actor.reference.identifier",
+        "path": "Consent.provision.provision.actor.reference.identifier",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.provision.provision.actor.reference.identifier.system",
+        "path": "Consent.provision.provision.actor.reference.identifier.system",
+        "short": "URI del dominio + /Organization",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.provision.provision.actor.reference.identifier.value",
+        "path": "Consent.provision.provision.actor.reference.identifier.value",
+        "short": "Identificador local del hospital",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Consent.provision.provision.securityLabel",
+        "path": "Consent.provision.provision.securityLabel",
+        "mustSupport": true,
+        "binding": {
+          "strength": "required",
+          "valueSet": "http://sihce.gob.ar/ValueSet/sihce-privacy-level"
+        }
+      }
+    ]
+  }
+}

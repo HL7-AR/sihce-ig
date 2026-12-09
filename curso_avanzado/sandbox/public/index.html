@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox SIHCE — Curso avanzado</title>
+<style>
+  :root { --fg:#1d2733; --muted:#5b6775; --line:#dde3ea; --bg:#f7f9fb; --accent:#0b6bcb; --warn:#8a5a00; --warnbg:#fff6e0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--fg); background:#fff; }
+  header { padding:28px 32px 20px; border-bottom:1px solid var(--line); background:var(--bg); }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0; color:var(--muted); }
+  main { max-width:980px; padding:8px 32px 48px; }
+  h2 { font-size:17px; margin:28px 0 8px; }
+  code, pre { font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  code { background:var(--bg); padding:1px 5px; border-radius:4px; }
+  pre { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:12px 14px; overflow:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .warn { background:var(--warnbg); color:var(--warn); border:1px solid #f0d9a0; border-radius:6px; padding:10px 14px; margin-top:18px; }
+  a { color:var(--accent); }
+  .m { font-weight:600; font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sandbox SIHCE — Curso avanzado de implementación FHIR</h1>
+  <p>Federación de personas, consentimiento, registro documental, consulta ITI-67 y descarga ITI-68 vía Proxy Central, según la
+    <a href="https://hl7-ar.github.io/sihce-ig/en/">Guía de Implementación SIHCE</a>.</p>
+</header>
+<main>
+  <div class="warn"><strong>Sin autorización y compartido entre todos los alumnos.</strong> Usá solo datos sintéticos (nunca DNI ni datos clínicos reales). El docente puede reiniciar el sandbox en cualquier momento.</div>
+
+  <h2>Bases</h2>
+  <table>
+    <tr><th>API FHIR SIHCE</th><td><code id="b-fhir"></code></td></tr>
+    <tr><th>Misma API con ruta estilo X-Road (QA)</th><td><code id="b-xroad"></code></td></tr>
+    <tr><th>Proxy Central (ITI-68)</th><td><code id="b-proxy"></code></td></tr>
+    <tr><th>Repositorio de tu dominio</th><td><code id="b-dom"></code></td></tr>
+    <tr><th>CapabilityStatement</th><td><a id="b-meta" href="#"></a></td></tr>
+  </table>
+
+  <h2>Operaciones</h2>
+  <table>
+    <tr><th>Método</th><th>Ruta</th><th>Qué hace</th></tr>
+    <tr><td class="m">GET</td><td><code>/Patient?identifier={system|value}&amp;gender={code}</code></td><td>Búsqueda (DNI + sexo, siempre juntos)</td></tr>
+    <tr><td class="m">POST</td><td><code>/Patient</code></td><td>Alta / federación (PatientXBA). Devuelve el <code>idPersonaGlobal</code> como id lógico</td></tr>
+    <tr><td class="m">POST</td><td><code>/Patient/$patch-identifier</code></td><td>Cambio del id local del dominio</td></tr>
+    <tr><td class="m">POST</td><td><code>/Patient/$update-sdm</code></td><td>Actualización del set de datos mínimos</td></tr>
+    <tr><td class="m">POST / PUT</td><td><code>/Consent</code>, <code>/Consent/{id}</code></td><td>Consentimiento (ConsentSIHCE), versionado</td></tr>
+    <tr><td class="m">GET</td><td><code>/Consent?patient.identifier=…</code>, <code>/Consent/{id}/_history</code></td><td>Consulta e historial</td></tr>
+    <tr><td class="m">GET</td><td><code>/Consent/$evaluate?patient=Patient/{id}</code></td><td>Propio del sandbox: decisión del MCC para tu contexto</td></tr>
+    <tr><td class="m">POST / PUT</td><td><code>/DocumentReference</code></td><td>Registro documental (DocumentReferenceSIHCE)</td></tr>
+    <tr><td class="m">GET</td><td><code>/DocumentReference?patient.identifier=…&amp;type=&amp;date=&amp;status=</code></td><td>ITI-67 (requiere Consent; URLs al Proxy)</td></tr>
+    <tr><td class="m">GET</td><td><code>/Proxy/Binary/{id}</code></td><td>ITI-68: proxy pass al custodio</td></tr>
+    <tr><td class="m">POST</td><td><code>/{Tipo}/$validate</code></td><td>Validación contra los perfiles SIHCE (OperationOutcome)</td></tr>
+    <tr><td class="m">GET</td><td><code>/AuditEvent?patient=Patient/{id}</code></td><td>Trazabilidad de consultas y descargas</td></tr>
+    <tr><td class="m">POST</td><td><code>/dominio/{slug}/Binary | Composition | Condition</code></td><td>Repositorio simulado de tu dominio (custodio)</td></tr>
+  </table>
+
+  <h2>Contexto del solicitante (simula X-BA y el JWT)</h2>
+  <pre>X-Road-Client: DEV/GOB/12345/Cons-ALUMNO07
+X-SIHCE-Organization: https://curso.sihce.ar/alumno-07/Organization|hosp-central
+Authorization: Bearer &lt;jwt&gt;   # opcional: claims organization_domain + organization_identifier (no se verifica la firma)
+X-Sandbox-Validation-Mode: strict | lenient</pre>
+
+  <h2>Convenciones del curso</h2>
+  <table>
+    <tr><th>URI de tu dominio</th><td><code>https://curso.sihce.ar/alumno-NN</code></td></tr>
+    <tr><th>Slug del repositorio</th><td><code>alumno-NN</code></td></tr>
+    <tr><th>DNI sintéticos</th><td><code>90NN0001</code> a <code>90NN9999</code> (NN = tu número de alumno)</td></tr>
+    <tr><th>Hospitales</th><td><code>https://curso.sihce.ar/alumno-NN/Organization|{id-local}</code></td></tr>
+  </table>
+</main>
+<script>
+  const o = location.origin;
+  document.getElementById('b-fhir').textContent = o + '/fhir';
+  document.getElementById('b-xroad').textContent = o + '/r1/DEV/GOB/005/PROV-SIHCE-QA';
+  document.getElementById('b-proxy').textContent = o + '/Proxy/Binary/{id}';
+  document.getElementById('b-dom').textContent = o + '/dominio/alumno-NN/';
+  const m = document.getElementById('b-meta'); m.href = o + '/fhir/metadata'; m.textContent = o + '/fhir/metadata';
+</script>
+</body>
+</html>

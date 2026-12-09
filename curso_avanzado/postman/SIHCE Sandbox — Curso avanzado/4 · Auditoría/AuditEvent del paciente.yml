@@ -1,0 +1,21 @@
+info:
+  name: AuditEvent del paciente
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{base}}/AuditEvent?patient=Patient/{{pid}}&_count=20"
+  headers:
+    - name: Accept
+      value: application/fhir+json
+    - name: X-Road-Client
+      value: "{{xroad}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,158 @@
+{
+  "resourceType": "CodeSystem",
+  "status": "draft",
+  "content": "complete",
+  "name": "SIHCEFhirCoreElementPaths",
+  "id": "sihce-fhir-core-element-paths",
+  "title": "Rutas de elementos FHIR usadas como destino en ConceptMap SIHCE",
+  "description": "Códigos de correlación con Patient, Organization y OperationOutcome (no canónicos de StructureDefinition).",
+  "url": "http://sihce.gob.ar/CodeSystem/sihce-fhir-core-element-paths",
+  "concept": [
+    {
+      "code": "Patient.identifier",
+      "display": "Patient.identifier"
+    },
+    {
+      "code": "Patient.name",
+      "display": "Patient.name"
+    },
+    {
+      "code": "Patient.gender",
+      "display": "Patient.gender"
+    },
+    {
+      "code": "Patient.birthDate",
+      "display": "Patient.birthDate"
+    },
+    {
+      "code": "Patient.deceased[x]",
+      "display": "Patient.deceased[x]"
+    },
+    {
+      "code": "Organization",
+      "display": "Organization"
+    },
+    {
+      "code": "Organization.identifier",
+      "display": "Organization.identifier"
+    },
+    {
+      "code": "OperationOutcome.issue",
+      "display": "OperationOutcome.issue"
+    },
+    {
+      "code": "DocumentReference.identifier",
+      "display": "DocumentReference.identifier"
+    },
+    {
+      "code": "DocumentReference.type",
+      "display": "DocumentReference.type"
+    },
+    {
+      "code": "DocumentReference.subject",
+      "display": "DocumentReference.subject"
+    },
+    {
+      "code": "DocumentReference.date",
+      "display": "DocumentReference.date"
+    },
+    {
+      "code": "DocumentReference.content",
+      "display": "DocumentReference.content"
+    },
+    {
+      "code": "DocumentReference.custodian",
+      "display": "DocumentReference.custodian"
+    },
+    {
+      "code": "Composition.section",
+      "display": "Composition.section"
+    },
+    {
+      "code": "Condition.code",
+      "display": "Condition.code"
+    },
+    {
+      "code": "MedicationStatement.medication",
+      "display": "MedicationStatement.medication"
+    },
+    {
+      "code": "DiagnosticReport.code",
+      "display": "DiagnosticReport.code"
+    },
+    {
+      "code": "DiagnosticReport.subject",
+      "display": "DiagnosticReport.subject"
+    },
+    {
+      "code": "DiagnosticReport.issued",
+      "display": "DiagnosticReport.issued"
+    },
+    {
+      "code": "DiagnosticReport.presentedForm",
+      "display": "DiagnosticReport.presentedForm"
+    },
+    {
+      "code": "DiagnosticReport.result",
+      "display": "DiagnosticReport.result"
+    },
+    {
+      "code": "Observation.code",
+      "display": "Observation.code"
+    },
+    {
+      "code": "Observation.value[x]",
+      "display": "Observation.value[x]"
+    },
+    {
+      "code": "Consent.patient",
+      "display": "Consent.patient"
+    },
+    {
+      "code": "Consent.dateTime",
+      "display": "Consent.dateTime"
+    },
+    {
+      "code": "Consent.provision.type",
+      "display": "Consent.provision.type"
+    },
+    {
+      "code": "Consent.provision",
+      "display": "Consent.provision"
+    },
+    {
+      "code": "DocumentReference.extension",
+      "display": "DocumentReference.extension"
+    },
+    {
+      "code": "MedicationDispense.authorizingPrescription",
+      "display": "MedicationDispense.authorizingPrescription"
+    },
+    {
+      "code": "MedicationDispense.subject",
+      "display": "MedicationDispense.subject"
+    },
+    {
+      "code": "MedicationDispense.whenHandedOver",
+      "display": "MedicationDispense.whenHandedOver"
+    },
+    {
+      "code": "MedicationDispense.performer",
+      "display": "MedicationDispense.performer"
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm",
+      "valueInteger": 1
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
+      "valueCode": "draft"
+    }
+  ],
+  "version": "1.2.0",
+  "experimental": false,
+  "caseSensitive": true,
+  "count": 33
+}

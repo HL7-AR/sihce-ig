@@ -1,0 +1,28 @@
+info:
+  name: ITI-67 con hospital (200)
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{base}}/DocumentReference?patient.identifier=http://sihce.gob.ar/persona|{{pid}}&type=http://loinc.org|18842-5&status=current"
+  headers:
+    - name: Accept
+      value: application/fhir+json
+    - name: X-Road-Client
+      value: "{{xroad}}"
+    - name: X-SIHCE-Organization
+      value: "{{dominio}}/Organization|hosp-central"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: test('HTTP 200', () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

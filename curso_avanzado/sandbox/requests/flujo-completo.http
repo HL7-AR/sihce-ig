@@ -1,0 +1,200 @@
+### =====================================================================
+### Flujo completo SIHCE contra el sandbox (extensión VS Code "REST Client")
+### Reemplazá NN por tu número de alumno. Ejecutá los pasos en orden.
+### =====================================================================
+
+@host = https://sihce-sandbox-569660039899.southamerica-east1.run.app
+# local: http://localhost:8080
+@base = {{host}}/fhir
+@nn = 07
+@dominio = https://curso.sihce.ar/alumno-{{nn}}
+@slug = alumno-{{nn}}
+@dni = 90{{nn}}0001
+@xroad = DEV/GOB/12345/Cons-ALUMNO{{nn}}
+@hospital = {{dominio}}/Organization|hosp-central
+
+### 0. CapabilityStatement
+GET {{base}}/metadata
+Accept: application/fhir+json
+
+### 1. Búsqueda (DNI + sexo). Antes de federar: Bundle vacío
+GET {{base}}/Patient?identifier=http://renaper.gob.ar/dni|{{dni}}&gender=female
+Accept: application/fhir+json
+X-Road-Client: {{xroad}}
+
+### 2. Validar antes de enviar
+POST {{base}}/Patient/$validate
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "Patient",
+  "meta": { "profile": ["http://sihce.gob.ar/StructureDefinition/PatientXBA"] },
+  "identifier": [
+    { "use": "secondary", "type": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/v2-0203", "code": "MR" }] }, "system": "{{dominio}}", "value": "HC-1001" },
+    { "use": "official", "type": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/v2-0203", "code": "NI" }] }, "system": "http://renaper.gob.ar/dni", "value": "{{dni}}" }
+  ],
+  "name": [{ "use": "official", "text": "YANINA GABRIELA PALUMBO", "family": "PALUMBO", "given": ["YANINA", "GABRIELA"] }],
+  "gender": "female",
+  "birthDate": "1984-09-25"
+}
+
+### 3. Alta / federación
+# @name federar
+POST {{base}}/Patient
+Content-Type: application/fhir+json
+X-Road-Client: {{xroad}}
+
+{
+  "resourceType": "Patient",
+  "meta": { "profile": ["http://sihce.gob.ar/StructureDefinition/PatientXBA"] },
+  "identifier": [
+    { "use": "secondary", "type": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/v2-0203", "code": "MR" }] }, "system": "{{dominio}}", "value": "HC-1001" },
+    { "use": "official", "type": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/v2-0203", "code": "NI" }] }, "system": "http://renaper.gob.ar/dni", "value": "{{dni}}" }
+  ],
+  "name": [{ "use": "official", "text": "YANINA GABRIELA PALUMBO", "family": "PALUMBO", "given": ["YANINA", "GABRIELA"] }],
+  "gender": "female",
+  "birthDate": "1984-09-25"
+}
+
+@pid = {{federar.response.body.id}}
+
+### 4. Cambio de id local
+POST {{base}}/Patient/$patch-identifier
+Content-Type: application/fhir+json
+X-Road-Client: {{xroad}}
+
+{
+  "resourceType": "Parameters",
+  "parameter": [
+    { "name": "old-identifier", "valueIdentifier": { "system": "{{dominio}}", "value": "HC-1001" } },
+    { "name": "new-identifier", "valueIdentifier": { "system": "{{dominio}}", "value": "HC-2001" } },
+    { "name": "patient", "resource": { "resourceType": "Patient" } }
+  ]
+}
+
+### 5. Actualización de SDM
+POST {{base}}/Patient/$update-sdm
+Content-Type: application/fhir+json
+X-Road-Client: {{xroad}}
+
+{
+  "resourceType": "Parameters",
+  "parameter": [{
+    "name": "patient",
+    "resource": {
+      "resourceType": "Patient",
+      "identifier": [
+        { "use": "secondary", "type": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/v2-0203", "code": "MR" }] }, "system": "{{dominio}}", "value": "HC-2001" },
+        { "use": "official", "type": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/v2-0203", "code": "NI" }] }, "system": "http://renaper.gob.ar/dni", "value": "{{dni}}" }
+      ],
+      "name": [{ "use": "official", "text": "YANINA G. PALUMBO", "family": "PALUMBO", "given": ["YANINA", "G."] }],
+      "gender": "female",
+      "birthDate": "1984-09-25"
+    }
+  }]
+}
+
+### 6. Dominio: publicar el PDF de la epicrisis (nivel 1) en tu repositorio
+# @name pdf
+POST {{host}}/dominio/{{slug}}/Binary
+Content-Type: application/pdf
+
+< ./epicrisis-ejemplo.pdf
+
+@pdfUrl = {{pdf.response.headers.Location}}
+
+### 7. Registro documental (metadatos + URL real del dominio)
+# @name doc
+POST {{base}}/DocumentReference
+Content-Type: application/fhir+json
+X-Road-Client: {{xroad}}
+
+{
+  "resourceType": "DocumentReference",
+  "meta": { "profile": ["http://sihce.gob.ar/StructureDefinition/DocumentReferenceSIHCE"] },
+  "status": "current",
+  "type": { "coding": [{ "system": "http://loinc.org", "code": "18842-5", "display": "Discharge summary" }] },
+  "subject": { "reference": "Patient/{{pid}}" },
+  "identifier": [{ "system": "{{dominio}}/documento", "value": "EP-2026-0001" }],
+  "date": "2026-12-05T10:00:00-03:00",
+  "custodian": { "identifier": { "system": "{{dominio}}", "value": "{{slug}}" }, "display": "Hospital alumno {{nn}}" },
+  "content": [{ "attachment": { "url": "{{pdfUrl}}", "contentType": "application/pdf", "title": "Epicrisis EP-2026-0001" } }]
+}
+
+@docId = {{doc.response.body.id}}
+
+### 8. Consulta ITI-67 SIN consentimiento -> 403
+GET {{base}}/DocumentReference?patient.identifier=http://sihce.gob.ar/persona|{{pid}}&type=http://loinc.org|18842-5&status=current
+Accept: application/fhir+json
+X-Road-Client: {{xroad}}
+
+### 9. Consentimiento etapa 1 (opt-in general)
+# @name consent
+POST {{base}}/Consent
+Content-Type: application/fhir+json
+X-Road-Client: {{xroad}}
+
+{
+  "resourceType": "Consent",
+  "meta": { "profile": ["http://sihce.gob.ar/StructureDefinition/ConsentSIHCE"] },
+  "status": "active",
+  "scope": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/consentscope", "code": "patient-privacy" }] },
+  "category": [{ "coding": [{ "system": "http://loinc.org", "code": "59284-0", "display": "Consent Document" }] }],
+  "patient": { "reference": "Patient/{{pid}}" },
+  "dateTime": "2026-12-05",
+  "provision": { "type": "permit" }
+}
+
+@consentId = {{consent.response.body.id}}
+
+### 10. Consulta ITI-67 -> 200; las URLs apuntan al Proxy Central
+GET {{base}}/DocumentReference?patient.identifier=http://sihce.gob.ar/persona|{{pid}}&type=http://loinc.org|18842-5&status=current
+Accept: application/fhir+json
+X-Road-Client: {{xroad}}
+
+### 11. Descarga ITI-68 vía Proxy
+GET {{host}}/Proxy/Binary/{{docId}}
+Accept: application/pdf
+X-Road-Client: {{xroad}}
+
+### 12. Consentimiento etapa 3: solo el hospital central, nivel confidential (nueva versión)
+PUT {{base}}/Consent/{{consentId}}
+Content-Type: application/fhir+json
+X-Road-Client: {{xroad}}
+
+{
+  "resourceType": "Consent",
+  "id": "{{consentId}}",
+  "meta": { "profile": ["http://sihce.gob.ar/StructureDefinition/ConsentSIHCE"] },
+  "status": "active",
+  "scope": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/consentscope", "code": "patient-privacy" }] },
+  "category": [{ "coding": [{ "system": "http://loinc.org", "code": "59284-0", "display": "Consent Document" }] }],
+  "patient": { "reference": "Patient/{{pid}}" },
+  "dateTime": "2026-12-06",
+  "provision": {
+    "type": "permit",
+    "provision": [{
+      "actor": [{
+        "role": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType", "code": "IRCP" }] },
+        "reference": { "type": "Organization", "identifier": { "system": "{{dominio}}/Organization", "value": "hosp-central" } }
+      }],
+      "securityLabel": [{ "system": "http://sihce.gob.ar/CodeSystem/privacy-level", "code": "confidential" }]
+    }]
+  }
+}
+
+### 13. Sin informar hospital -> 403 ; informándolo -> 200
+GET {{base}}/DocumentReference?patient.identifier=http://sihce.gob.ar/persona|{{pid}}
+Accept: application/fhir+json
+X-Road-Client: {{xroad}}
+X-SIHCE-Organization: {{hospital}}
+
+### 14. ¿Qué decide el MCC para mi contexto?
+GET {{base}}/Consent/$evaluate?patient=Patient/{{pid}}
+X-SIHCE-Organization: {{hospital}}
+
+### 15. Historial de versiones del consentimiento
+GET {{base}}/Consent/{{consentId}}/_history
+
+### 16. Auditoría
+GET {{base}}/AuditEvent?patient=Patient/{{pid}}&_count=20

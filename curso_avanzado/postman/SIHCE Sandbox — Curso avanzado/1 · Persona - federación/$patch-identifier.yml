@@ -1,0 +1,56 @@
+info:
+  name: $patch-identifier
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{base}}/Patient/$patch-identifier"
+  headers:
+    - name: Accept
+      value: application/fhir+json
+    - name: X-Road-Client
+      value: "{{xroad}}"
+    - name: Content-Type
+      value: application/fhir+json
+  body:
+    type: json
+    data: |-
+      {
+        "resourceType": "Parameters",
+        "parameter": [
+          {
+            "name": "old-identifier",
+            "valueIdentifier": {
+              "system": "{{dominio}}",
+              "value": "HC-1001"
+            }
+          },
+          {
+            "name": "new-identifier",
+            "valueIdentifier": {
+              "system": "{{dominio}}",
+              "value": "HC-2001"
+            }
+          },
+          {
+            "name": "patient",
+            "resource": {
+              "resourceType": "Patient"
+            }
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: test('HTTP 200', () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

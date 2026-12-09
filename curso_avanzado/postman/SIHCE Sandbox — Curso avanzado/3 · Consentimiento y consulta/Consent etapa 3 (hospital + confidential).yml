@@ -1,0 +1,96 @@
+info:
+  name: Consent etapa 3 (hospital + confidential)
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{base}}/Consent/{{consentId}}"
+  headers:
+    - name: Accept
+      value: application/fhir+json
+    - name: X-Road-Client
+      value: "{{xroad}}"
+    - name: Content-Type
+      value: application/fhir+json
+  body:
+    type: json
+    data: |-
+      {
+        "resourceType": "Consent",
+        "id": "{{consentId}}",
+        "meta": {
+          "profile": [
+            "http://sihce.gob.ar/StructureDefinition/ConsentSIHCE"
+          ]
+        },
+        "status": "active",
+        "scope": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+              "code": "patient-privacy"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "59284-0",
+                "display": "Consent Document"
+              }
+            ]
+          }
+        ],
+        "patient": {
+          "reference": "Patient/{{pid}}"
+        },
+        "dateTime": "2026-12-06",
+        "provision": {
+          "type": "permit",
+          "provision": [
+            {
+              "actor": [
+                {
+                  "role": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                        "code": "IRCP"
+                      }
+                    ]
+                  },
+                  "reference": {
+                    "type": "Organization",
+                    "identifier": {
+                      "system": "{{dominio}}/Organization",
+                      "value": "hosp-central"
+                    }
+                  }
+                }
+              ],
+              "securityLabel": [
+                {
+                  "system": "http://sihce.gob.ar/CodeSystem/privacy-level",
+                  "code": "confidential"
+                }
+              ]
+            }
+          ]
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: test('HTTP 200', () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

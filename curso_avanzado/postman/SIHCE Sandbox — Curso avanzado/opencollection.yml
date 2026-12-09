@@ -1,0 +1,48 @@
+opencollection: 1.0.0
+
+info:
+  name: SIHCE Sandbox — Curso avanzado
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  variables:
+    - name: host
+      value: https://sihce-sandbox-569660039899.southamerica-east1.run.app
+    - name: nn
+      value: "07"
+    - name: base
+      value: "{{host}}/fhir"
+    - name: dominio
+      value: https://curso.sihce.ar/alumno-{{nn}}
+    - name: slug
+      value: alumno-{{nn}}
+    - name: dni
+      value: 90{{nn}}0001
+    - name: xroad
+      value: DEV/GOB/12345/Cons-ALUMNO{{nn}}
+    - name: pid
+      value: ""
+    - name: pdfUrl
+      value: ""
+    - name: docId
+      value: ""
+
+docs:
+  content: "Flujo completo de la Guía SIHCE contra el sandbox: federación, documento, consentimiento, ITI-67, ITI-68 y auditoría. Configurar host y nn (número de alumno) en las variables de la colección. Solo datos sintéticos."
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

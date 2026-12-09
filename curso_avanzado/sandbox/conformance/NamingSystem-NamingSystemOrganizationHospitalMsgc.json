@@ -1,0 +1,17 @@
+{
+  "resourceType": "NamingSystem",
+  "id": "NamingSystemOrganizationHospitalMsgc",
+  "description": "Ejemplo para Hospital Central en dominio MSGC. Cada dominio publica su propio NamingSystem con el mismo patrón de URI.",
+  "name": "NamingSystemOrganizationHospitalMsgc",
+  "status": "active",
+  "kind": "identifier",
+  "date": "2026-08-26",
+  "publisher": "SIHCE Development Team",
+  "uniqueId": [
+    {
+      "type": "uri",
+      "value": "http://msgc.gcba.gob.ar/Organization",
+      "preferred": true
+    }
+  ]
+}

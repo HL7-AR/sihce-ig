@@ -1,0 +1,68 @@
+info:
+  name: Consent etapa 1 (opt-in general)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base}}/Consent"
+  headers:
+    - name: Accept
+      value: application/fhir+json
+    - name: X-Road-Client
+      value: "{{xroad}}"
+    - name: Content-Type
+      value: application/fhir+json
+  body:
+    type: json
+    data: |-
+      {
+        "resourceType": "Consent",
+        "meta": {
+          "profile": [
+            "http://sihce.gob.ar/StructureDefinition/ConsentSIHCE"
+          ]
+        },
+        "status": "active",
+        "scope": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+              "code": "patient-privacy"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "59284-0",
+                "display": "Consent Document"
+              }
+            ]
+          }
+        ],
+        "patient": {
+          "reference": "Patient/{{pid}}"
+        },
+        "dateTime": "2026-12-05",
+        "provision": {
+          "type": "permit"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test('HTTP 201', () => expect(res.getStatus()).to.equal(201));
+        bru.setCollectionVar('consentId', res.getBody().id);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
