@@ -3,7 +3,10 @@
   "private": true,
   "description": "Genera las presentaciones de las 3 jornadas del curso avanzado SIHCE (estilo del template SIHCE Connectathon).",
   "scripts": {
-    "build": "node build.js"
+    "build": "node build.js",
+    "video:check": "node video.js --check",
+    "video:preview": "node video.js --preview",
+    "video": "node video.js"
   },
   "dependencies": {
     "pptxgenjs": "^4.0.1",
