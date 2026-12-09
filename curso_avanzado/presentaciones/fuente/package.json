@@ -1,0 +1,15 @@
+{
+  "name": "sihce-curso-presentaciones",
+  "private": true,
+  "description": "Genera las presentaciones de las 3 jornadas del curso avanzado SIHCE (estilo del template SIHCE Connectathon).",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "^4.0.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-icons": "^5.4.0",
+    "sharp": "^0.35.0"
+  }
+}
