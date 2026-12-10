@@ -12,6 +12,21 @@ Curso intensivo (**3 jornadas de 3 h**) para desarrolladores que integran sistem
 | [sandbox/](sandbox/) | Servidor SIHCE didáctico para Cloud Run (Node.js), tests del flujo completo, `deploy.sh` |
 | [sandbox/requests/flujo-completo.http](sandbox/requests/flujo-completo.http) | Flujo completo listo para VS Code REST Client |
 | [postman/](postman/) | Colección Postman equivalente (`node build-collection.js` la regenera) |
+| [presentaciones/](presentaciones/) | Presentaciones de las 3 jornadas y videos narrados (`video.js`, Azure Speech) |
+| [lectura/](lectura/) | Material de lectura en PDF, uno por día (`node fuente/build.js`) |
+| [quiz/](quiz/) | 10 preguntas por día; genera Moodle XML, GIFT y JSON (`node build.js`) |
+| [sitio/](sitio/) | Sitio web del curso (videos, lectura, quiz en el navegador) en Cloud Run |
+| [moodle/](moodle/) | Moodle 4.5 en Cloud Run + Cloud SQL, creación del curso y respaldo `.mbz` |
+
+## En línea
+
+| Servicio | URL |
+|---|---|
+| Sitio del curso | https://sihce-curso-569660039899.southamerica-east1.run.app |
+| Moodle | https://sihce-moodle-569660039899.southamerica-east1.run.app (curso `SIHCE-FHIR-AV`) |
+| Sandbox FHIR | https://sihce-sandbox-569660039899.southamerica-east1.run.app |
+
+Moodle es apagable entre cohortes: `cd moodle && ./deploy.sh apagar` / `./deploy.sh encender` (ver [moodle/README.md](moodle/README.md)).
 
 ## Puesta en marcha (docente)
 

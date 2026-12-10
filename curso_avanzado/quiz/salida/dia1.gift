@@ -1,0 +1,69 @@
+// Día 1 · Arquitectura, perfiles y federación de personas
+$CATEGORY: $course$/top/Día 1 · Arquitectura, perfiles y federación de personas
+
+::d1-01:: [html]Un dominio registra una epicrisis en el SIHCE. ¿Qué guarda el nivel integrado sobre ese documento? {
+  =Sus metadatos y la URL donde está el contenido en el dominio custodio#Correcto\: el nivel integrado guarda punteros, no contenido.
+  ~Una copia del PDF, para servirlo si el dominio no está disponible#No\: el contenido clínico permanece siempre en el dominio custodio.
+  ~Solo el idPersonaGlobal de la persona#No alcanza\: el registro documental guarda los metadatos del documento y su URL.
+  ~El contenido cifrado, que solo el MCC puede descifrar#No\: SIHCE no recibe el contenido; el MCC decide el acceso, no descifra.
+}
+
+::d1-02:: [html]En QA, ¿por dónde pasa el tráfico entre el HIS de tu institución y el SIHCE? {
+  =Por el Canal X-BA, con un servidor de seguridad propio y certificados de la PKI del GCBA#Correcto. En el sandbox el canal se simula con headers.
+  ~Por el Proxy Central#No\: el Proxy Central resuelve las descargas (ITI-68); el transporte es el Canal X-BA.
+  ~Directamente por HTTPS a la URL pública del SIHCE#No\: en QA todo el tráfico pasa por el Canal X-BA (X-Road).
+  ~Por el MCC, que autoriza cada llamada#No\: el MCC decide sobre el acceso a documentos según el consentimiento, no transporta el tráfico.
+}
+
+::d1-03:: [html]En <code>PatientXBA</code>, ¿qué elemento separa el identificador DNI del idDominio? {
+  =<code>identifier.type</code> (código <code>NI</code> para el DNI, <code>MR</code> para el idDominio)#Correcto\: el slicing de identifier discrimina por type.
+  ~<code>identifier.use</code> (<code>official</code> o <code>secondary</code>)#No\: use se completa, pero el discriminador del slicing es type.
+  ~<code>identifier.system</code>#No\: el system tiene reglas dentro de cada slice, pero no es el discriminador.
+  ~El formato de <code>identifier.value</code>#No\: el valor no interviene en el slicing.
+}
+
+::d1-04:: [html]Enviás un <code>Patient</code> con un identificador que tiene <code>system</code> y <code>value</code> pero no tiene <code>type</code>. ¿Qué pasa con ese identificador? {
+  =No entra en ningún slice\: no cuenta ni como DNI ni como idDominio#Correcto. Es el problema del ejemplo de $update-sdm de la guía (hallazgo 2).
+  ~El federador deduce el tipo a partir del system#No\: sin type el identificador no entra en ningún slice.
+  ~Se toma como idDominio, porque el slice MR admite varios#No\: para entrar en el slice MR hace falta type MR.
+  ~Se ignora sin consecuencias#No\: si era el DNI o el idDominio, el recurso queda sin ese slice obligatorio.
+}
+
+::d1-05:: [html]En el <code>OperationOutcome</code> de <code>$validate</code>, ¿qué elemento te dice exactamente qué parte del recurso tiene el problema? {
+  =<code>issue.expression</code>#Correcto\: es la ruta FHIRPath del elemento, por ejemplo Patient.name[0].text.
+  ~<code>issue.severity</code>#No\: severity indica la gravedad (error bloquea; warning e information no).
+  ~<code>issue.code</code>#No\: code indica el tipo de problema, no su ubicación.
+  ~El código HTTP de la respuesta#No\: el código HTTP no ubica el elemento con problemas.
+}
+
+::d1-06:: [html]Otro dominio ya federó a una persona. Tu dominio hace <code>POST /Patient</code> con el mismo DNI y sexo y tu propio id local. ¿Qué responde el federador? {
+  =<code>200</code>\: vincula tu identificador MR y devuelve el mismo idPersonaGlobal#Correcto. El sandbox lo indica con X-SIHCE-Federation\: linked-existing.
+  ~<code>201</code>\: crea una persona nueva para tu dominio#No\: la persona se identifica por DNI y sexo; ya existe, así que no se crea otra.
+  ~<code>409</code>\: la persona ya está federada#No\: que otro dominio la haya federado no es un conflicto; se vincula tu MR.
+  ~<code>422</code>\: el DNI ya está en uso#No\: 422 indica un recurso inválido; acá el recurso es válido y la persona existe.
+}
+
+::d1-07:: [html]Si un <code>POST /Patient</code> termina en timeout, reintentarlo puede crear una persona duplicada en el federador. {
+  FALSE#Incorrecto\: el alta es idempotente; el reintento devuelve 200 con el mismo idPersonaGlobal.#Correcto\: el alta es idempotente, así que reintentar tras un timeout es seguro.
+}
+
+::d1-08:: [html]Tu dominio usó el id local <code>HC-1001</code> para una persona. Ahora intentás federar a otra persona (otro DNI) con el mismo <code>HC-1001</code>. ¿Qué pasa y qué corresponde hacer? {
+  =<code>409</code>; revisar el padrón local, porque probablemente hay un error de admisión#Correcto\: un 409 no se reintenta; requiere una decisión.
+  ~<code>200</code>; el federador reasigna el id local a la persona nueva#No\: el federador protege la unicidad del vínculo dominio-persona.
+  ~<code>409</code>; reintentar con backoff hasta que se resuelva#No\: un conflicto no se resuelve solo; reintentarlo no sirve.
+  ~<code>422</code>; el recurso es inválido#No\: el recurso es válido; el problema es el conflicto con lo que ya existe.
+}
+
+::d1-09:: [html]¿Qué ocurre si intentás cambiar el DNI de una persona federada con <code>$update-sdm</code>? {
+  =Se rechaza con <code>422</code>\: el DNI no se cambia por esta vía#Correcto\: $update-sdm corrige nombre, sexo y fecha de nacimiento.
+  ~Se acepta y el federador actualiza el DNI#No\: el DNI forma parte de la identificación de la persona; $update-sdm no lo cambia.
+  ~Se crea una persona nueva con el DNI corregido#No\: $update-sdm no crea personas.
+  ~Hay que usar <code>$patch-identifier</code>, que cambia el DNI#No\: $patch-identifier cambia el id local del dominio (MR), no el DNI.
+}
+
+::d1-10:: [html]Emparejá cada situación del HIS con la interacción del federador que corresponde. {
+  =Antes de dar de alta, saber si la persona ya existe -> GET /Patient?identifier\=\{dni\}&gender\=\{sexo\}
+  =Primera vez que tu dominio atiende a la persona -> POST /Patient
+  =El HIS fusionó dos historias y la persona tiene un id local nuevo -> $patch-identifier
+  =Admisión corrigió la fecha de nacimiento -> $update-sdm
+}

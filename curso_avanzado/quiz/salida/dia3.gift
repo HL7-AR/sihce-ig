@@ -1,0 +1,69 @@
+// Día 3 · Consulta, descarga, auditoría y paso a QA
+$CATEGORY: $course$/top/Día 3 · Consulta, descarga, auditoría y paso a QA
+
+::d3-01:: [html]En la respuesta de una búsqueda ITI-67, ¿a dónde apunta <code>attachment.url</code>? {
+  =Al Proxy Central (<code>/Proxy/Binary/\{id\}</code>)#Correcto\: SIHCE reescribe las URLs; la del custodio nunca sale del SIHCE.
+  ~Al repositorio del dominio custodio#No\: esa URL se registra, pero el consumidor nunca la ve.
+  ~Al DocumentReference en SIHCE#No\: apunta a la descarga del contenido.
+  ~Viene vacía hasta que el MCC autoriza la descarga#No\: la URL del Proxy viene en la búsqueda; el MCC se consulta otra vez al descargar.
+}
+
+::d3-02:: [html]Si el MCC ya autorizó la búsqueda, ¿por qué el Proxy vuelve a consultarlo en la descarga (ITI-68)? {
+  =Porque el consentimiento pudo cambiar entre la búsqueda y la descarga#Correcto\: por ejemplo, un opt-out posterior.
+  ~Para obtener la URL del custodio#No\: la URL del custodio la guarda el registro documental.
+  ~Porque la búsqueda no consulta al MCC#No\: la búsqueda también pasa por el MCC.
+  ~Solo para registrar la auditoría#No\: la auditoría se registra, pero el motivo de la nueva consulta es que la decisión puede cambiar.
+}
+
+::d3-03:: [html]El MCC autoriza con nivel normal y la persona tiene un documento confidencial. ¿Qué devuelve la búsqueda? {
+  =<code>200</code> sin el documento confidencial\: se filtra en silencio#Correcto\: no es un error, es filtrado por nivel.
+  ~<code>403</code>, porque hay un documento que no se puede ver#No\: la búsqueda se permite; solo se filtra ese documento.
+  ~<code>200</code> con el documento confidencial sin URL#No\: el documento directamente no aparece.
+  ~<code>206</code> Partial Content#No\: la respuesta es un 200 con los documentos visibles.
+}
+
+::d3-04:: [html]El visor de tu HIS recibe un <code>403</code> al consultar los documentos de una persona. ¿Qué debería hacer? {
+  =Mostrar un mensaje neutro ("sin autorización del paciente") y registrar la causa en el log#Correcto\: revelar la causa filtra información, por ejemplo que existe un documento confidencial.
+  ~Mostrar la causa exacta, por ejemplo "el paciente hizo opt-out"#No\: el visor no debe revelar cuál de las cuatro causas fue.
+  ~Reintentar con backoff#No\: un 403 es una decisión del MCC; reintentar no lo cambia.
+  ~Alertar a sistemas por un error de configuración#No\: eso corresponde a un 401.
+}
+
+::d3-05:: [html]Emparejá cada respuesta del SIHCE con lo que debería hacer el visor. {
+  =<code>401</code> -> Error de configuración\: alertar a sistemas
+  =<code>410</code> -> Quitar el documento de la lista; no reintentar
+  =<code>502</code> -> Reintentar más tarde y avisar al dominio custodio
+  =<code>504</code> -> Reintentar con espera creciente (backoff)
+}
+
+::d3-06:: [html]En QA, ¿cómo llega al MCC la información del hospital que consulta? {
+  =La aportan el Canal X-BA y las credenciales del dominio#Correcto.
+  ~Con el header <code>X-SIHCE-Organization</code>#No\: ese header es una simplificación del sandbox.
+  ~Con un JWT sin firma#No\: el sandbox no verifica la firma, pero en QA no se acepta un token sin verificar.
+  ~Consultando <code>Consent/$evaluate</code> antes de cada búsqueda#No\: $evaluate es un extra didáctico del sandbox.
+}
+
+::d3-07:: [html]En un <code>AuditEvent</code>, ¿qué indica <code>outcome</code> \= <code>4</code>? {
+  =El acceso fue denegado#Correcto\: 0 es éxito y 4 es denegado.
+  ~El acceso fue exitoso#No\: éxito es 0.
+  ~La etapa 4 del consentimiento (opt-out)#No\: outcome es el resultado de la operación, no la etapa.
+  ~Un error del custodio#No\: indica una denegación.
+}
+
+::d3-08:: [html]¿Cuál de estos elementos existe en el sandbox pero NO en QA? {
+  =<code>Consent/$evaluate</code> y el header <code>X-SIHCE-MCC</code>#Correcto\: son extras didácticos del sandbox.
+  ~La búsqueda ITI-67#No\: ITI-67 es parte del contrato de la guía.
+  ~La operación <code>$update-sdm</code>#No\: es una interacción del federador definida en la guía.
+  ~La respuesta <code>403</code> cuando el MCC deniega#No\: es parte del contrato.
+}
+
+::d3-09:: [html]Si tu script funciona contra el sandbox, ya está listo para QA sin cambios. {
+  FALSE#Incorrecto\: el sandbox reproduce el contrato, no la infraestructura. En QA hacen falta Canal X-BA, certificados, subsistema habilitado y credenciales, y no existen los extras del sandbox.#Correcto\: el contrato es el mismo, pero en QA hay que sumar Canal X-BA, certificados, subsistema y credenciales, y no hay modo lenient ni extras didácticos.
+}
+
+::d3-10:: [html]Tu script del desafío final funciona la primera vez, pero la segunda falla al registrar el documento con <code>409</code>. ¿Qué falta? {
+  =Que el identifier del documento sea único en cada ejecución (por ejemplo, con un timestamp)#Correcto\: la federación repetida da 200, pero un identifier de documento duplicado da 409.
+  ~Federar con un DNI nuevo en cada ejecución#No\: la federación repetida es idempotente (200).
+  ~Borrar el Consent antes de empezar#No\: el 409 viene del registro del documento.
+  ~Esperar unos segundos y reintentar#No\: un 409 no se resuelve reintentando.
+}

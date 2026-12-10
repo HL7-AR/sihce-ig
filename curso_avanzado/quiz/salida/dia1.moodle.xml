@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category><text>$course$/top/Día 1 · Arquitectura, perfiles y federación de personas</text></category>
+  </question>
+  <question type="multichoice">
+    <name><text>d1-01</text></name>
+    <questiontext format="html"><text><![CDATA[Un dominio registra una epicrisis en el SIHCE. ¿Qué guarda el nivel integrado sobre ese documento?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d1-01</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Sus metadatos y la URL donde está el contenido en el dominio custodio]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: el nivel integrado guarda punteros, no contenido.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Una copia del PDF, para servirlo si el dominio no está disponible]]></text>
+      <feedback format="html"><text><![CDATA[No: el contenido clínico permanece siempre en el dominio custodio.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Solo el idPersonaGlobal de la persona]]></text>
+      <feedback format="html"><text><![CDATA[No alcanza: el registro documental guarda los metadatos del documento y su URL.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[El contenido cifrado, que solo el MCC puede descifrar]]></text>
+      <feedback format="html"><text><![CDATA[No: SIHCE no recibe el contenido; el MCC decide el acceso, no descifra.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d1-02</text></name>
+    <questiontext format="html"><text><![CDATA[En QA, ¿por dónde pasa el tráfico entre el HIS de tu institución y el SIHCE?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d1-02</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Por el Canal X-BA, con un servidor de seguridad propio y certificados de la PKI del GCBA]]></text>
+      <feedback format="html"><text><![CDATA[Correcto. En el sandbox el canal se simula con headers.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Por el Proxy Central]]></text>
+      <feedback format="html"><text><![CDATA[No: el Proxy Central resuelve las descargas (ITI-68); el transporte es el Canal X-BA.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Directamente por HTTPS a la URL pública del SIHCE]]></text>
+      <feedback format="html"><text><![CDATA[No: en QA todo el tráfico pasa por el Canal X-BA (X-Road).]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Por el MCC, que autoriza cada llamada]]></text>
+      <feedback format="html"><text><![CDATA[No: el MCC decide sobre el acceso a documentos según el consentimiento, no transporta el tráfico.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d1-03</text></name>
+    <questiontext format="html"><text><![CDATA[En <code>PatientXBA</code>, ¿qué elemento separa el identificador DNI del idDominio?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d1-03</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[<code>identifier.type</code> (código <code>NI</code> para el DNI, <code>MR</code> para el idDominio)]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: el slicing de identifier discrimina por type.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>identifier.use</code> (<code>official</code> o <code>secondary</code>)]]></text>
+      <feedback format="html"><text><![CDATA[No: use se completa, pero el discriminador del slicing es type.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>identifier.system</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: el system tiene reglas dentro de cada slice, pero no es el discriminador.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[El formato de <code>identifier.value</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: el valor no interviene en el slicing.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d1-04</text></name>
+    <questiontext format="html"><text><![CDATA[Enviás un <code>Patient</code> con un identificador que tiene <code>system</code> y <code>value</code> pero no tiene <code>type</code>. ¿Qué pasa con ese identificador?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d1-04</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[No entra en ningún slice: no cuenta ni como DNI ni como idDominio]]></text>
+      <feedback format="html"><text><![CDATA[Correcto. Es el problema del ejemplo de $update-sdm de la guía (hallazgo 2).]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[El federador deduce el tipo a partir del system]]></text>
+      <feedback format="html"><text><![CDATA[No: sin type el identificador no entra en ningún slice.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Se toma como idDominio, porque el slice MR admite varios]]></text>
+      <feedback format="html"><text><![CDATA[No: para entrar en el slice MR hace falta type MR.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Se ignora sin consecuencias]]></text>
+      <feedback format="html"><text><![CDATA[No: si era el DNI o el idDominio, el recurso queda sin ese slice obligatorio.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d1-05</text></name>
+    <questiontext format="html"><text><![CDATA[En el <code>OperationOutcome</code> de <code>$validate</code>, ¿qué elemento te dice exactamente qué parte del recurso tiene el problema?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d1-05</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[<code>issue.expression</code>]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: es la ruta FHIRPath del elemento, por ejemplo Patient.name[0].text.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>issue.severity</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: severity indica la gravedad (error bloquea; warning e information no).]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>issue.code</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: code indica el tipo de problema, no su ubicación.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[El código HTTP de la respuesta]]></text>
+      <feedback format="html"><text><![CDATA[No: el código HTTP no ubica el elemento con problemas.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d1-06</text></name>
+    <questiontext format="html"><text><![CDATA[Otro dominio ya federó a una persona. Tu dominio hace <code>POST /Patient</code> con el mismo DNI y sexo y tu propio id local. ¿Qué responde el federador?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d1-06</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[<code>200</code>: vincula tu identificador MR y devuelve el mismo idPersonaGlobal]]></text>
+      <feedback format="html"><text><![CDATA[Correcto. El sandbox lo indica con X-SIHCE-Federation: linked-existing.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>201</code>: crea una persona nueva para tu dominio]]></text>
+      <feedback format="html"><text><![CDATA[No: la persona se identifica por DNI y sexo; ya existe, así que no se crea otra.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>409</code>: la persona ya está federada]]></text>
+      <feedback format="html"><text><![CDATA[No: que otro dominio la haya federado no es un conflicto; se vincula tu MR.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>422</code>: el DNI ya está en uso]]></text>
+      <feedback format="html"><text><![CDATA[No: 422 indica un recurso inválido; acá el recurso es válido y la persona existe.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="truefalse">
+    <name><text>d1-07</text></name>
+    <questiontext format="html"><text><![CDATA[Si un <code>POST /Patient</code> termina en timeout, reintentarlo puede crear una persona duplicada en el federador.]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d1-07</idnumber>
+    <answer fraction="0" format="moodle_auto_format"><text>true</text>
+      <feedback format="html"><text><![CDATA[Incorrecto: el alta es idempotente; el reintento devuelve 200 con el mismo idPersonaGlobal.]]></text></feedback>
+    </answer>
+    <answer fraction="100" format="moodle_auto_format"><text>false</text>
+      <feedback format="html"><text><![CDATA[Correcto: el alta es idempotente, así que reintentar tras un timeout es seguro.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d1-08</text></name>
+    <questiontext format="html"><text><![CDATA[Tu dominio usó el id local <code>HC-1001</code> para una persona. Ahora intentás federar a otra persona (otro DNI) con el mismo <code>HC-1001</code>. ¿Qué pasa y qué corresponde hacer?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d1-08</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[<code>409</code>; revisar el padrón local, porque probablemente hay un error de admisión]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: un 409 no se reintenta; requiere una decisión.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>200</code>; el federador reasigna el id local a la persona nueva]]></text>
+      <feedback format="html"><text><![CDATA[No: el federador protege la unicidad del vínculo dominio-persona.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>409</code>; reintentar con backoff hasta que se resuelva]]></text>
+      <feedback format="html"><text><![CDATA[No: un conflicto no se resuelve solo; reintentarlo no sirve.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>422</code>; el recurso es inválido]]></text>
+      <feedback format="html"><text><![CDATA[No: el recurso es válido; el problema es el conflicto con lo que ya existe.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d1-09</text></name>
+    <questiontext format="html"><text><![CDATA[¿Qué ocurre si intentás cambiar el DNI de una persona federada con <code>$update-sdm</code>?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d1-09</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Se rechaza con <code>422</code>: el DNI no se cambia por esta vía]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: $update-sdm corrige nombre, sexo y fecha de nacimiento.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Se acepta y el federador actualiza el DNI]]></text>
+      <feedback format="html"><text><![CDATA[No: el DNI forma parte de la identificación de la persona; $update-sdm no lo cambia.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Se crea una persona nueva con el DNI corregido]]></text>
+      <feedback format="html"><text><![CDATA[No: $update-sdm no crea personas.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Hay que usar <code>$patch-identifier</code>, que cambia el DNI]]></text>
+      <feedback format="html"><text><![CDATA[No: $patch-identifier cambia el id local del dominio (MR), no el DNI.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="matching">
+    <name><text>d1-10</text></name>
+    <questiontext format="html"><text><![CDATA[Emparejá cada situación del HIS con la interacción del federador que corresponde.]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d1-10</idnumber>
+    <shuffleanswers>true</shuffleanswers>
+    <subquestion format="html"><text><![CDATA[Antes de dar de alta, saber si la persona ya existe]]></text>
+      <answer><text><![CDATA[GET /Patient?identifier={dni}&gender={sexo}]]></text></answer>
+    </subquestion>
+    <subquestion format="html"><text><![CDATA[Primera vez que tu dominio atiende a la persona]]></text>
+      <answer><text><![CDATA[POST /Patient]]></text></answer>
+    </subquestion>
+    <subquestion format="html"><text><![CDATA[El HIS fusionó dos historias y la persona tiene un id local nuevo]]></text>
+      <answer><text><![CDATA[$patch-identifier]]></text></answer>
+    </subquestion>
+    <subquestion format="html"><text><![CDATA[Admisión corrigió la fecha de nacimiento]]></text>
+      <answer><text><![CDATA[$update-sdm]]></text></answer>
+    </subquestion>
+  </question>
+</quiz>

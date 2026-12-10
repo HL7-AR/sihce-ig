@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>$title$</title>
+<style>
+$highlighting-css$
+</style>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  @page { @bottom-left { content: "Curso avanzado FHIR SIHCE · Día $dia$ · Material de lectura"; } }
+</style>
+</head>
+<body>
+<section class="portada">
+  <div class="logos"><img src="img/logo-ba.png" alt="Buenos Aires Ciudad"><img src="img/logo-hl7.png" alt="HL7 Argentina"></div>
+  <div class="kicker">Curso avanzado · Guía de Implementación FHIR SIHCE</div>
+  <div class="dia">Día $dia$</div>
+  <h1 class="titulo">$title$</h1>
+  <p class="subtitulo">$subtitle$</p>
+  <div class="meta">
+    <p>Material de lectura, complementario al video y a las presentaciones de la jornada.</p>
+    <p>Guía de referencia: <a href="https://hl7-ar.github.io/sihce-ig/en/">hl7-ar.github.io/sihce-ig</a> (FHIR R4, v2.2.x)<br>
+    Sandbox del curso: <a href="$sandbox$">$sandbox$</a></p>
+    <p class="nota">Todos los ejemplos usan datos sintéticos. Versión del $fecha$.</p>
+  </div>
+</section>
+<nav class="indice">
+  <h2>Contenido</h2>
+  $table-of-contents$
+</nav>
+<main>
+$body$
+</main>
+</body>
+</html>

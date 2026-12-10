@@ -1,0 +1,80 @@
+/* Paleta y tipografía de las presentaciones del curso (template SIHCE Connectathon). */
+:root {
+  --navy: #0B2D6E; --blue: #1565C0; --sky: #42A5F5; --amber: #FFB300;
+  --bg: #F4F7FC; --muted: #5A6A8A; --red: #C62828; --green: #2E7D32;
+}
+
+@page {
+  size: A4;
+  margin: 22mm 20mm 20mm 20mm;
+  @bottom-left { font: 8.5pt Calibri, Carlito, Arial, sans-serif; color: #5A6A8A; }
+  @bottom-right { content: counter(page); font: 8.5pt Calibri, Carlito, Arial, sans-serif; color: #5A6A8A; }
+}
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+
+html { font-family: Calibri, Carlito, Arial, sans-serif; font-size: 10.8pt; line-height: 1.45; color: #1d2433; }
+body { margin: 0; }
+a { color: var(--blue); text-decoration: none; }
+
+/* ---------- portada ---------- */
+.portada {
+  height: 297mm; box-sizing: border-box; padding: 24mm 22mm; page-break-after: always;
+  background: var(--navy); color: #fff; position: relative; overflow: hidden;
+}
+.portada::after {
+  content: ""; position: absolute; right: -60mm; bottom: -60mm; width: 170mm; height: 170mm;
+  border-radius: 50%; background: var(--blue); opacity: .55;
+}
+.portada .logos { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 3mm; padding: 4mm 6mm; }
+.portada .logos img { height: 15mm; }
+.portada .kicker { margin-top: 38mm; font-size: 11pt; letter-spacing: .12em; text-transform: uppercase; color: var(--sky); font-weight: 700; }
+.portada .dia { display: inline-block; margin-top: 8mm; background: var(--amber); color: var(--navy); font-weight: 700; padding: 1.5mm 5mm; border-radius: 10mm; font-size: 12pt; }
+.portada .titulo { font-size: 32pt; line-height: 1.1; margin: 6mm 0 4mm; color: #fff; border: 0; }
+.portada .subtitulo { font-size: 14pt; color: #d6e4fb; margin: 0; max-width: 150mm; }
+.portada .meta { position: absolute; left: 22mm; right: 22mm; bottom: 24mm; z-index: 1; font-size: 10pt; color: #d6e4fb; }
+.portada .meta a { color: #fff; }
+.portada .meta .nota { color: var(--amber); }
+
+/* ---------- índice ---------- */
+.indice { page-break-after: always; }
+.indice ul { list-style: none; padding-left: 0; }
+.indice > ul > li { margin: 2.2mm 0; font-weight: 700; color: var(--navy); }
+.indice ul ul { padding-left: 6mm; font-weight: 400; }
+.indice ul ul li { margin: 1mm 0; }
+.indice a { color: inherit; }
+
+/* ---------- títulos ---------- */
+h1, h2, h3, h4 { color: var(--navy); line-height: 1.2; break-after: avoid; }
+main h1 { font-size: 20pt; margin: 0 0 4mm; padding-top: 2mm; break-before: page; }
+main h1:first-child { break-before: auto; }
+h2 { font-size: 14.5pt; margin: 7mm 0 2.5mm; color: var(--blue); }
+h3 { font-size: 12pt; margin: 5mm 0 2mm; }
+.indice h2 { font-size: 20pt; color: var(--navy); }
+
+/* ---------- texto ---------- */
+p { margin: 0 0 2.6mm; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin: .8mm 0; }
+strong { color: #0f2a5c; }
+code { font-family: Menlo, Consolas, "Courier New", monospace; font-size: 8.8pt; background: #eaf0fa; padding: 0 1mm; border-radius: 1mm; }
+pre { background: #0f1f3d; color: #e6edf7; border-radius: 2mm; padding: 3mm 4mm; font-size: 8.6pt; line-height: 1.4; overflow: hidden; white-space: pre-wrap; break-inside: avoid; }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+div.sourceCode { margin: 2mm 0 4mm; background: none; }
+
+/* ---------- tablas ---------- */
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4.5mm; font-size: 9.6pt; break-inside: avoid; }
+th { background: var(--navy); color: #fff; text-align: left; padding: 1.6mm 2.2mm; font-weight: 700; }
+td { padding: 1.4mm 2.2mm; border-bottom: 1px solid #d5deec; vertical-align: top; }
+tbody tr:nth-child(even) td { background: var(--bg); }
+
+/* ---------- figuras y recuadros ---------- */
+figure { margin: 3mm 0 5mm; break-inside: avoid; }
+figure img { width: 100%; border: 1px solid #d5deec; border-radius: 2mm; }
+figcaption { font-size: 9pt; color: var(--muted); margin-top: 1.5mm; }
+blockquote { margin: 3mm 0 4mm; padding: 2.5mm 4mm; background: #fff8e1; border-radius: 2mm; break-inside: avoid; }
+blockquote p:last-child { margin-bottom: 0; }
+.clave { background: #e8f1fd; border-radius: 2mm; padding: 3mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
+.clave > p:first-child { font-weight: 700; color: var(--navy); margin-bottom: 1.5mm; }
+.clave ul { margin-bottom: 0; }
+.anexo-nota { color: var(--muted); font-size: 9.5pt; }
+input[type=checkbox] { margin-right: 1.5mm; }

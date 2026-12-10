@@ -1,0 +1,254 @@
+{
+  "dia": 3,
+  "titulo": "Día 3 · Consulta, descarga, auditoría y paso a QA",
+  "aprobacion": 0.7,
+  "preguntas": [
+    {
+      "id": "d3-01",
+      "tipo": "mc",
+      "texto": "En la respuesta de una búsqueda ITI-67, ¿a dónde apunta <code>attachment.url</code>?",
+      "opciones": [
+        {
+          "t": "Al Proxy Central (<code>/Proxy/Binary/{id}</code>)",
+          "ok": true,
+          "fb": "Correcto: SIHCE reescribe las URLs; la del custodio nunca sale del SIHCE."
+        },
+        {
+          "t": "Al repositorio del dominio custodio",
+          "ok": false,
+          "fb": "No: esa URL se registra, pero el consumidor nunca la ve."
+        },
+        {
+          "t": "Al DocumentReference en SIHCE",
+          "ok": false,
+          "fb": "No: apunta a la descarga del contenido."
+        },
+        {
+          "t": "Viene vacía hasta que el MCC autoriza la descarga",
+          "ok": false,
+          "fb": "No: la URL del Proxy viene en la búsqueda; el MCC se consulta otra vez al descargar."
+        }
+      ]
+    },
+    {
+      "id": "d3-02",
+      "tipo": "mc",
+      "texto": "Si el MCC ya autorizó la búsqueda, ¿por qué el Proxy vuelve a consultarlo en la descarga (ITI-68)?",
+      "opciones": [
+        {
+          "t": "Porque el consentimiento pudo cambiar entre la búsqueda y la descarga",
+          "ok": true,
+          "fb": "Correcto: por ejemplo, un opt-out posterior."
+        },
+        {
+          "t": "Para obtener la URL del custodio",
+          "ok": false,
+          "fb": "No: la URL del custodio la guarda el registro documental."
+        },
+        {
+          "t": "Porque la búsqueda no consulta al MCC",
+          "ok": false,
+          "fb": "No: la búsqueda también pasa por el MCC."
+        },
+        {
+          "t": "Solo para registrar la auditoría",
+          "ok": false,
+          "fb": "No: la auditoría se registra, pero el motivo de la nueva consulta es que la decisión puede cambiar."
+        }
+      ]
+    },
+    {
+      "id": "d3-03",
+      "tipo": "mc",
+      "texto": "El MCC autoriza con nivel normal y la persona tiene un documento confidencial. ¿Qué devuelve la búsqueda?",
+      "opciones": [
+        {
+          "t": "<code>200</code> sin el documento confidencial: se filtra en silencio",
+          "ok": true,
+          "fb": "Correcto: no es un error, es filtrado por nivel."
+        },
+        {
+          "t": "<code>403</code>, porque hay un documento que no se puede ver",
+          "ok": false,
+          "fb": "No: la búsqueda se permite; solo se filtra ese documento."
+        },
+        {
+          "t": "<code>200</code> con el documento confidencial sin URL",
+          "ok": false,
+          "fb": "No: el documento directamente no aparece."
+        },
+        {
+          "t": "<code>206</code> Partial Content",
+          "ok": false,
+          "fb": "No: la respuesta es un 200 con los documentos visibles."
+        }
+      ]
+    },
+    {
+      "id": "d3-04",
+      "tipo": "mc",
+      "texto": "El visor de tu HIS recibe un <code>403</code> al consultar los documentos de una persona. ¿Qué debería hacer?",
+      "opciones": [
+        {
+          "t": "Mostrar un mensaje neutro (\"sin autorización del paciente\") y registrar la causa en el log",
+          "ok": true,
+          "fb": "Correcto: revelar la causa filtra información, por ejemplo que existe un documento confidencial."
+        },
+        {
+          "t": "Mostrar la causa exacta, por ejemplo \"el paciente hizo opt-out\"",
+          "ok": false,
+          "fb": "No: el visor no debe revelar cuál de las cuatro causas fue."
+        },
+        {
+          "t": "Reintentar con backoff",
+          "ok": false,
+          "fb": "No: un 403 es una decisión del MCC; reintentar no lo cambia."
+        },
+        {
+          "t": "Alertar a sistemas por un error de configuración",
+          "ok": false,
+          "fb": "No: eso corresponde a un 401."
+        }
+      ]
+    },
+    {
+      "id": "d3-05",
+      "tipo": "emp",
+      "texto": "Emparejá cada respuesta del SIHCE con lo que debería hacer el visor.",
+      "pares": [
+        [
+          "<code>401</code>",
+          "Error de configuración: alertar a sistemas"
+        ],
+        [
+          "<code>410</code>",
+          "Quitar el documento de la lista; no reintentar"
+        ],
+        [
+          "<code>502</code>",
+          "Reintentar más tarde y avisar al dominio custodio"
+        ],
+        [
+          "<code>504</code>",
+          "Reintentar con espera creciente (backoff)"
+        ]
+      ]
+    },
+    {
+      "id": "d3-06",
+      "tipo": "mc",
+      "texto": "En QA, ¿cómo llega al MCC la información del hospital que consulta?",
+      "opciones": [
+        {
+          "t": "La aportan el Canal X-BA y las credenciales del dominio",
+          "ok": true,
+          "fb": "Correcto."
+        },
+        {
+          "t": "Con el header <code>X-SIHCE-Organization</code>",
+          "ok": false,
+          "fb": "No: ese header es una simplificación del sandbox."
+        },
+        {
+          "t": "Con un JWT sin firma",
+          "ok": false,
+          "fb": "No: el sandbox no verifica la firma, pero en QA no se acepta un token sin verificar."
+        },
+        {
+          "t": "Consultando <code>Consent/$evaluate</code> antes de cada búsqueda",
+          "ok": false,
+          "fb": "No: $evaluate es un extra didáctico del sandbox."
+        }
+      ]
+    },
+    {
+      "id": "d3-07",
+      "tipo": "mc",
+      "texto": "En un <code>AuditEvent</code>, ¿qué indica <code>outcome</code> = <code>4</code>?",
+      "opciones": [
+        {
+          "t": "El acceso fue denegado",
+          "ok": true,
+          "fb": "Correcto: 0 es éxito y 4 es denegado."
+        },
+        {
+          "t": "El acceso fue exitoso",
+          "ok": false,
+          "fb": "No: éxito es 0."
+        },
+        {
+          "t": "La etapa 4 del consentimiento (opt-out)",
+          "ok": false,
+          "fb": "No: outcome es el resultado de la operación, no la etapa."
+        },
+        {
+          "t": "Un error del custodio",
+          "ok": false,
+          "fb": "No: indica una denegación."
+        }
+      ]
+    },
+    {
+      "id": "d3-08",
+      "tipo": "mc",
+      "texto": "¿Cuál de estos elementos existe en el sandbox pero NO en QA?",
+      "opciones": [
+        {
+          "t": "<code>Consent/$evaluate</code> y el header <code>X-SIHCE-MCC</code>",
+          "ok": true,
+          "fb": "Correcto: son extras didácticos del sandbox."
+        },
+        {
+          "t": "La búsqueda ITI-67",
+          "ok": false,
+          "fb": "No: ITI-67 es parte del contrato de la guía."
+        },
+        {
+          "t": "La operación <code>$update-sdm</code>",
+          "ok": false,
+          "fb": "No: es una interacción del federador definida en la guía."
+        },
+        {
+          "t": "La respuesta <code>403</code> cuando el MCC deniega",
+          "ok": false,
+          "fb": "No: es parte del contrato."
+        }
+      ]
+    },
+    {
+      "id": "d3-09",
+      "tipo": "vf",
+      "texto": "Si tu script funciona contra el sandbox, ya está listo para QA sin cambios.",
+      "respuesta": false,
+      "fbV": "Incorrecto: el sandbox reproduce el contrato, no la infraestructura. En QA hacen falta Canal X-BA, certificados, subsistema habilitado y credenciales, y no existen los extras del sandbox.",
+      "fbF": "Correcto: el contrato es el mismo, pero en QA hay que sumar Canal X-BA, certificados, subsistema y credenciales, y no hay modo lenient ni extras didácticos."
+    },
+    {
+      "id": "d3-10",
+      "tipo": "mc",
+      "texto": "Tu script del desafío final funciona la primera vez, pero la segunda falla al registrar el documento con <code>409</code>. ¿Qué falta?",
+      "opciones": [
+        {
+          "t": "Que el identifier del documento sea único en cada ejecución (por ejemplo, con un timestamp)",
+          "ok": true,
+          "fb": "Correcto: la federación repetida da 200, pero un identifier de documento duplicado da 409."
+        },
+        {
+          "t": "Federar con un DNI nuevo en cada ejecución",
+          "ok": false,
+          "fb": "No: la federación repetida es idempotente (200)."
+        },
+        {
+          "t": "Borrar el Consent antes de empezar",
+          "ok": false,
+          "fb": "No: el 409 viene del registro del documento."
+        },
+        {
+          "t": "Esperar unos segundos y reintentar",
+          "ok": false,
+          "fb": "No: un 409 no se resuelve reintentando."
+        }
+      ]
+    }
+  ]
+}

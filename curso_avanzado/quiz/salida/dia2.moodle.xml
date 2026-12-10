@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category><text>$course$/top/Día 2 · Documentos clínicos y consentimiento</text></category>
+  </question>
+  <question type="multichoice">
+    <name><text>d2-01</text></name>
+    <questiontext format="html"><text><![CDATA[¿Qué código LOINC identifica el tipo de documento epicrisis en esta versión de la guía?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d2-01</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[<code>18842-5</code> (Discharge summary)]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: es el único tipo admitido en esta versión.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>59284-0</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: 59284-0 es la categoría del Consent.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>46241-6</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: 46241-6 es la sección Motivo de internación dentro de la Composition.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>78375-3</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: 78375-3 es la sección Diagnóstico de alta.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d2-02</text></name>
+    <questiontext format="html"><text><![CDATA[El HIS de tu institución hoy solo genera el PDF de alta que se imprime. ¿Puede participar del SIHCE?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d2-02</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Sí: es el nivel 1, un <code>Binary</code> PDF registrado como epicrisis 18842-5]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: los niveles se suman y cada dominio empieza donde puede.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[No: la guía exige al menos una Composition con secciones LOINC]]></text>
+      <feedback format="html"><text><![CDATA[No: la Composition es el nivel 2, no un requisito para empezar.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[No: hace falta el motivo de internación codificado con CIE-10]]></text>
+      <feedback format="html"><text><![CDATA[No: la codificación es el nivel 3.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Sí, pero enviando el PDF embebido en el DocumentReference]]></text>
+      <feedback format="html"><text><![CDATA[No: el contenido nunca va embebido (attachment.data → 422).]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d2-03</text></name>
+    <questiontext format="html"><text><![CDATA[Al registrar el <code>DocumentReference</code>, ¿qué URL va en <code>content.attachment.url</code>?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d2-03</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[La URL del contenido en el repositorio del dominio custodio (la Location de la publicación)]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: SIHCE guarda la URL del custodio y la reescribe al Proxy al responder consultas.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[La URL del Proxy Central]]></text>
+      <feedback format="html"><text><![CDATA[No: la URL del Proxy la arma SIHCE al responder la búsqueda; no se registra.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[La URL del DocumentReference en SIHCE]]></text>
+      <feedback format="html"><text><![CDATA[No: attachment.url apunta al contenido, no a los metadatos.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Ninguna: se envía el contenido en attachment.data]]></text>
+      <feedback format="html"><text><![CDATA[No: el contenido permanece en el dominio; attachment.data se rechaza con 422.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d2-04</text></name>
+    <questiontext format="html"><text><![CDATA[Registrás un documento con <code>"subject": { "reference": "Patient/HC-2001" }</code>, donde <code>HC-2001</code> es tu id local. ¿Qué pasa?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d2-04</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Se rechaza con <code>422</code>: el subject debe ser <code>Patient/{idPersonaGlobal}</code>]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: es uno de los errores más comunes.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Se acepta: SIHCE resuelve el id local con el system del dominio]]></text>
+      <feedback format="html"><text><![CDATA[No: SIHCE no resuelve ids locales en subject.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Se rechaza con <code>409</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: 409 es para el identifier duplicado; acá el recurso no es válido.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Se acepta, pero el documento no aparece en las búsquedas]]></text>
+      <feedback format="html"><text><![CDATA[No: se rechaza en el registro.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d2-05</text></name>
+    <questiontext format="html"><text><![CDATA[¿Cuál de estos valores de <code>DocumentReference.date</code> se acepta?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d2-05</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[<code>2026-12-05T10:00:00-03:00</code>]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: en R4 date es un instant, con fecha, hora y zona.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>2026-12-05</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: falta la hora y la zona (→ 422).]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>2026-12-05T10:00:00</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: falta la zona horaria.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>05/12/2026 10:00</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: no es un formato FHIR.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d2-06</text></name>
+    <questiontext format="html"><text><![CDATA[Detectás un error en una epicrisis ya registrada. ¿Cómo se corrige?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d2-06</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Registrando un documento nuevo, con otro identifier y <code>relatesTo.replaces</code>, y pasando el anterior a <code>superseded</code>]]></text>
+      <feedback format="html"><text><![CDATA[Correcto.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Volviendo a registrar con el mismo identifier y el PDF corregido]]></text>
+      <feedback format="html"><text><![CDATA[No: el identifier duplicado devuelve 409.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Borrando el DocumentReference con DELETE]]></text>
+      <feedback format="html"><text><![CDATA[No: el ciclo de vida se maneja con status (superseded o entered-in-error).]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Reemplazando el PDF en el repositorio sin avisar al SIHCE]]></text>
+      <feedback format="html"><text><![CDATA[No: los metadatos quedarían desalineados con el contenido.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d2-07</text></name>
+    <questiontext format="html"><text><![CDATA[El Consent vigente de la persona es etapa 2 y autoriza solo a <code>hosp-central</code>. Un sistema consulta sus documentos sin informar ningún hospital. ¿Qué decide el MCC?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d2-07</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Deniega: con provisiones por hospital, hace falta saber quién consulta (<code>403</code>)]]></text>
+      <feedback format="html"><text><![CDATA[Correcto.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Permite con nivel normal, como en la etapa 1]]></text>
+      <feedback format="html"><text><![CDATA[No: al haber provisiones anidadas, el hospital tiene que estar entre los actores.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Permite, pero solo los documentos confidenciales]]></text>
+      <feedback format="html"><text><![CDATA[No: sin hospital informado no hay acceso.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Devuelve <code>400</code> porque falta un parámetro]]></text>
+      <feedback format="html"><text><![CDATA[No: la búsqueda es válida; es el MCC el que deniega.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d2-08</text></name>
+    <questiontext format="html"><text><![CDATA[La persona tiene dos documentos: uno normal y uno confidencial. Su Consent vigente es etapa 3 y autoriza a <code>hosp-central</code> con <code>securityLabel</code> confidential. ¿Qué ve <code>hosp-central</code>?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d2-08</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Los dos documentos]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: el nivel confidential incluye también los documentos normales.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Solo el documento normal]]></text>
+      <feedback format="html"><text><![CDATA[No: eso pasaría con nivel normal (etapa 1 o 2).]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Solo el documento confidencial]]></text>
+      <feedback format="html"><text><![CDATA[No: el nivel confidential no oculta los documentos normales.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Ninguno: la etapa 3 requiere además un opt-in general]]></text>
+      <feedback format="html"><text><![CDATA[No: la etapa 3 ya es un permit con provisiones por hospital y nivel.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="truefalse">
+    <name><text>d2-09</text></name>
+    <questiontext format="html"><text><![CDATA[Si la persona hace opt-out, un hospital que estaba autorizado en una versión anterior de su Consent puede seguir viendo sus documentos.]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d2-09</idnumber>
+    <answer fraction="0" format="moodle_auto_format"><text>true</text>
+      <feedback format="html"><text><![CDATA[Incorrecto: el MCC evalúa siempre la versión vigente, y el opt-out (provision deny) anula todo acceso.]]></text></feedback>
+    </answer>
+    <answer fraction="100" format="moodle_auto_format"><text>false</text>
+      <feedback format="html"><text><![CDATA[Correcto: el MCC evalúa la versión vigente; el opt-out anula todo.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d2-10</text></name>
+    <questiontext format="html"><text><![CDATA[La persona cambia su consentimiento. ¿Cómo lo registra el dominio?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d2-10</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Con un <code>PUT</code> sobre el mismo Consent: queda una nueva versión y el historial se conserva]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: hay un único Consent por persona, versionado.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Con un nuevo <code>POST /Consent</code> por cada cambio]]></text>
+      <feedback format="html"><text><![CDATA[No: el modelo es un Consent por persona; los cambios son versiones.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Borrando el Consent anterior y creando otro]]></text>
+      <feedback format="html"><text><![CDATA[No: se perdería el historial, clave para la auditoría.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Agregando un <code>securityLabel</code> en cada DocumentReference]]></text>
+      <feedback format="html"><text><![CDATA[No: el consentimiento se expresa en el Consent, no en los documentos.]]></text></feedback>
+    </answer>
+  </question>
+</quiz>

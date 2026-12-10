@@ -1,0 +1,254 @@
+{
+  "dia": 1,
+  "titulo": "Día 1 · Arquitectura, perfiles y federación de personas",
+  "aprobacion": 0.7,
+  "preguntas": [
+    {
+      "id": "d1-01",
+      "tipo": "mc",
+      "texto": "Un dominio registra una epicrisis en el SIHCE. ¿Qué guarda el nivel integrado sobre ese documento?",
+      "opciones": [
+        {
+          "t": "Sus metadatos y la URL donde está el contenido en el dominio custodio",
+          "ok": true,
+          "fb": "Correcto: el nivel integrado guarda punteros, no contenido."
+        },
+        {
+          "t": "Una copia del PDF, para servirlo si el dominio no está disponible",
+          "ok": false,
+          "fb": "No: el contenido clínico permanece siempre en el dominio custodio."
+        },
+        {
+          "t": "Solo el idPersonaGlobal de la persona",
+          "ok": false,
+          "fb": "No alcanza: el registro documental guarda los metadatos del documento y su URL."
+        },
+        {
+          "t": "El contenido cifrado, que solo el MCC puede descifrar",
+          "ok": false,
+          "fb": "No: SIHCE no recibe el contenido; el MCC decide el acceso, no descifra."
+        }
+      ]
+    },
+    {
+      "id": "d1-02",
+      "tipo": "mc",
+      "texto": "En QA, ¿por dónde pasa el tráfico entre el HIS de tu institución y el SIHCE?",
+      "opciones": [
+        {
+          "t": "Por el Canal X-BA, con un servidor de seguridad propio y certificados de la PKI del GCBA",
+          "ok": true,
+          "fb": "Correcto. En el sandbox el canal se simula con headers."
+        },
+        {
+          "t": "Por el Proxy Central",
+          "ok": false,
+          "fb": "No: el Proxy Central resuelve las descargas (ITI-68); el transporte es el Canal X-BA."
+        },
+        {
+          "t": "Directamente por HTTPS a la URL pública del SIHCE",
+          "ok": false,
+          "fb": "No: en QA todo el tráfico pasa por el Canal X-BA (X-Road)."
+        },
+        {
+          "t": "Por el MCC, que autoriza cada llamada",
+          "ok": false,
+          "fb": "No: el MCC decide sobre el acceso a documentos según el consentimiento, no transporta el tráfico."
+        }
+      ]
+    },
+    {
+      "id": "d1-03",
+      "tipo": "mc",
+      "texto": "En <code>PatientXBA</code>, ¿qué elemento separa el identificador DNI del idDominio?",
+      "opciones": [
+        {
+          "t": "<code>identifier.type</code> (código <code>NI</code> para el DNI, <code>MR</code> para el idDominio)",
+          "ok": true,
+          "fb": "Correcto: el slicing de identifier discrimina por type."
+        },
+        {
+          "t": "<code>identifier.use</code> (<code>official</code> o <code>secondary</code>)",
+          "ok": false,
+          "fb": "No: use se completa, pero el discriminador del slicing es type."
+        },
+        {
+          "t": "<code>identifier.system</code>",
+          "ok": false,
+          "fb": "No: el system tiene reglas dentro de cada slice, pero no es el discriminador."
+        },
+        {
+          "t": "El formato de <code>identifier.value</code>",
+          "ok": false,
+          "fb": "No: el valor no interviene en el slicing."
+        }
+      ]
+    },
+    {
+      "id": "d1-04",
+      "tipo": "mc",
+      "texto": "Enviás un <code>Patient</code> con un identificador que tiene <code>system</code> y <code>value</code> pero no tiene <code>type</code>. ¿Qué pasa con ese identificador?",
+      "opciones": [
+        {
+          "t": "No entra en ningún slice: no cuenta ni como DNI ni como idDominio",
+          "ok": true,
+          "fb": "Correcto. Es el problema del ejemplo de $update-sdm de la guía (hallazgo 2)."
+        },
+        {
+          "t": "El federador deduce el tipo a partir del system",
+          "ok": false,
+          "fb": "No: sin type el identificador no entra en ningún slice."
+        },
+        {
+          "t": "Se toma como idDominio, porque el slice MR admite varios",
+          "ok": false,
+          "fb": "No: para entrar en el slice MR hace falta type MR."
+        },
+        {
+          "t": "Se ignora sin consecuencias",
+          "ok": false,
+          "fb": "No: si era el DNI o el idDominio, el recurso queda sin ese slice obligatorio."
+        }
+      ]
+    },
+    {
+      "id": "d1-05",
+      "tipo": "mc",
+      "texto": "En el <code>OperationOutcome</code> de <code>$validate</code>, ¿qué elemento te dice exactamente qué parte del recurso tiene el problema?",
+      "opciones": [
+        {
+          "t": "<code>issue.expression</code>",
+          "ok": true,
+          "fb": "Correcto: es la ruta FHIRPath del elemento, por ejemplo Patient.name[0].text."
+        },
+        {
+          "t": "<code>issue.severity</code>",
+          "ok": false,
+          "fb": "No: severity indica la gravedad (error bloquea; warning e information no)."
+        },
+        {
+          "t": "<code>issue.code</code>",
+          "ok": false,
+          "fb": "No: code indica el tipo de problema, no su ubicación."
+        },
+        {
+          "t": "El código HTTP de la respuesta",
+          "ok": false,
+          "fb": "No: el código HTTP no ubica el elemento con problemas."
+        }
+      ]
+    },
+    {
+      "id": "d1-06",
+      "tipo": "mc",
+      "texto": "Otro dominio ya federó a una persona. Tu dominio hace <code>POST /Patient</code> con el mismo DNI y sexo y tu propio id local. ¿Qué responde el federador?",
+      "opciones": [
+        {
+          "t": "<code>200</code>: vincula tu identificador MR y devuelve el mismo idPersonaGlobal",
+          "ok": true,
+          "fb": "Correcto. El sandbox lo indica con X-SIHCE-Federation: linked-existing."
+        },
+        {
+          "t": "<code>201</code>: crea una persona nueva para tu dominio",
+          "ok": false,
+          "fb": "No: la persona se identifica por DNI y sexo; ya existe, así que no se crea otra."
+        },
+        {
+          "t": "<code>409</code>: la persona ya está federada",
+          "ok": false,
+          "fb": "No: que otro dominio la haya federado no es un conflicto; se vincula tu MR."
+        },
+        {
+          "t": "<code>422</code>: el DNI ya está en uso",
+          "ok": false,
+          "fb": "No: 422 indica un recurso inválido; acá el recurso es válido y la persona existe."
+        }
+      ]
+    },
+    {
+      "id": "d1-07",
+      "tipo": "vf",
+      "texto": "Si un <code>POST /Patient</code> termina en timeout, reintentarlo puede crear una persona duplicada en el federador.",
+      "respuesta": false,
+      "fbV": "Incorrecto: el alta es idempotente; el reintento devuelve 200 con el mismo idPersonaGlobal.",
+      "fbF": "Correcto: el alta es idempotente, así que reintentar tras un timeout es seguro."
+    },
+    {
+      "id": "d1-08",
+      "tipo": "mc",
+      "texto": "Tu dominio usó el id local <code>HC-1001</code> para una persona. Ahora intentás federar a otra persona (otro DNI) con el mismo <code>HC-1001</code>. ¿Qué pasa y qué corresponde hacer?",
+      "opciones": [
+        {
+          "t": "<code>409</code>; revisar el padrón local, porque probablemente hay un error de admisión",
+          "ok": true,
+          "fb": "Correcto: un 409 no se reintenta; requiere una decisión."
+        },
+        {
+          "t": "<code>200</code>; el federador reasigna el id local a la persona nueva",
+          "ok": false,
+          "fb": "No: el federador protege la unicidad del vínculo dominio-persona."
+        },
+        {
+          "t": "<code>409</code>; reintentar con backoff hasta que se resuelva",
+          "ok": false,
+          "fb": "No: un conflicto no se resuelve solo; reintentarlo no sirve."
+        },
+        {
+          "t": "<code>422</code>; el recurso es inválido",
+          "ok": false,
+          "fb": "No: el recurso es válido; el problema es el conflicto con lo que ya existe."
+        }
+      ]
+    },
+    {
+      "id": "d1-09",
+      "tipo": "mc",
+      "texto": "¿Qué ocurre si intentás cambiar el DNI de una persona federada con <code>$update-sdm</code>?",
+      "opciones": [
+        {
+          "t": "Se rechaza con <code>422</code>: el DNI no se cambia por esta vía",
+          "ok": true,
+          "fb": "Correcto: $update-sdm corrige nombre, sexo y fecha de nacimiento."
+        },
+        {
+          "t": "Se acepta y el federador actualiza el DNI",
+          "ok": false,
+          "fb": "No: el DNI forma parte de la identificación de la persona; $update-sdm no lo cambia."
+        },
+        {
+          "t": "Se crea una persona nueva con el DNI corregido",
+          "ok": false,
+          "fb": "No: $update-sdm no crea personas."
+        },
+        {
+          "t": "Hay que usar <code>$patch-identifier</code>, que cambia el DNI",
+          "ok": false,
+          "fb": "No: $patch-identifier cambia el id local del dominio (MR), no el DNI."
+        }
+      ]
+    },
+    {
+      "id": "d1-10",
+      "tipo": "emp",
+      "texto": "Emparejá cada situación del HIS con la interacción del federador que corresponde.",
+      "pares": [
+        [
+          "Antes de dar de alta, saber si la persona ya existe",
+          "<code>GET /Patient?identifier={dni}&amp;gender={sexo}</code>"
+        ],
+        [
+          "Primera vez que tu dominio atiende a la persona",
+          "<code>POST /Patient</code>"
+        ],
+        [
+          "El HIS fusionó dos historias y la persona tiene un id local nuevo",
+          "<code>$patch-identifier</code>"
+        ],
+        [
+          "Admisión corrigió la fecha de nacimiento",
+          "<code>$update-sdm</code>"
+        ]
+      ]
+    }
+  ]
+}

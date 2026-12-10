@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category><text>$course$/top/Día 3 · Consulta, descarga, auditoría y paso a QA</text></category>
+  </question>
+  <question type="multichoice">
+    <name><text>d3-01</text></name>
+    <questiontext format="html"><text><![CDATA[En la respuesta de una búsqueda ITI-67, ¿a dónde apunta <code>attachment.url</code>?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d3-01</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Al Proxy Central (<code>/Proxy/Binary/{id}</code>)]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: SIHCE reescribe las URLs; la del custodio nunca sale del SIHCE.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Al repositorio del dominio custodio]]></text>
+      <feedback format="html"><text><![CDATA[No: esa URL se registra, pero el consumidor nunca la ve.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Al DocumentReference en SIHCE]]></text>
+      <feedback format="html"><text><![CDATA[No: apunta a la descarga del contenido.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Viene vacía hasta que el MCC autoriza la descarga]]></text>
+      <feedback format="html"><text><![CDATA[No: la URL del Proxy viene en la búsqueda; el MCC se consulta otra vez al descargar.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d3-02</text></name>
+    <questiontext format="html"><text><![CDATA[Si el MCC ya autorizó la búsqueda, ¿por qué el Proxy vuelve a consultarlo en la descarga (ITI-68)?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d3-02</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Porque el consentimiento pudo cambiar entre la búsqueda y la descarga]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: por ejemplo, un opt-out posterior.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Para obtener la URL del custodio]]></text>
+      <feedback format="html"><text><![CDATA[No: la URL del custodio la guarda el registro documental.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Porque la búsqueda no consulta al MCC]]></text>
+      <feedback format="html"><text><![CDATA[No: la búsqueda también pasa por el MCC.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Solo para registrar la auditoría]]></text>
+      <feedback format="html"><text><![CDATA[No: la auditoría se registra, pero el motivo de la nueva consulta es que la decisión puede cambiar.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d3-03</text></name>
+    <questiontext format="html"><text><![CDATA[El MCC autoriza con nivel normal y la persona tiene un documento confidencial. ¿Qué devuelve la búsqueda?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d3-03</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[<code>200</code> sin el documento confidencial: se filtra en silencio]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: no es un error, es filtrado por nivel.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>403</code>, porque hay un documento que no se puede ver]]></text>
+      <feedback format="html"><text><![CDATA[No: la búsqueda se permite; solo se filtra ese documento.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>200</code> con el documento confidencial sin URL]]></text>
+      <feedback format="html"><text><![CDATA[No: el documento directamente no aparece.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[<code>206</code> Partial Content]]></text>
+      <feedback format="html"><text><![CDATA[No: la respuesta es un 200 con los documentos visibles.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d3-04</text></name>
+    <questiontext format="html"><text><![CDATA[El visor de tu HIS recibe un <code>403</code> al consultar los documentos de una persona. ¿Qué debería hacer?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d3-04</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Mostrar un mensaje neutro ("sin autorización del paciente") y registrar la causa en el log]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: revelar la causa filtra información, por ejemplo que existe un documento confidencial.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Mostrar la causa exacta, por ejemplo "el paciente hizo opt-out"]]></text>
+      <feedback format="html"><text><![CDATA[No: el visor no debe revelar cuál de las cuatro causas fue.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Reintentar con backoff]]></text>
+      <feedback format="html"><text><![CDATA[No: un 403 es una decisión del MCC; reintentar no lo cambia.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Alertar a sistemas por un error de configuración]]></text>
+      <feedback format="html"><text><![CDATA[No: eso corresponde a un 401.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="matching">
+    <name><text>d3-05</text></name>
+    <questiontext format="html"><text><![CDATA[Emparejá cada respuesta del SIHCE con lo que debería hacer el visor.]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d3-05</idnumber>
+    <shuffleanswers>true</shuffleanswers>
+    <subquestion format="html"><text><![CDATA[<code>401</code>]]></text>
+      <answer><text><![CDATA[Error de configuración: alertar a sistemas]]></text></answer>
+    </subquestion>
+    <subquestion format="html"><text><![CDATA[<code>410</code>]]></text>
+      <answer><text><![CDATA[Quitar el documento de la lista; no reintentar]]></text></answer>
+    </subquestion>
+    <subquestion format="html"><text><![CDATA[<code>502</code>]]></text>
+      <answer><text><![CDATA[Reintentar más tarde y avisar al dominio custodio]]></text></answer>
+    </subquestion>
+    <subquestion format="html"><text><![CDATA[<code>504</code>]]></text>
+      <answer><text><![CDATA[Reintentar con espera creciente (backoff)]]></text></answer>
+    </subquestion>
+  </question>
+  <question type="multichoice">
+    <name><text>d3-06</text></name>
+    <questiontext format="html"><text><![CDATA[En QA, ¿cómo llega al MCC la información del hospital que consulta?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d3-06</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[La aportan el Canal X-BA y las credenciales del dominio]]></text>
+      <feedback format="html"><text><![CDATA[Correcto.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Con el header <code>X-SIHCE-Organization</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: ese header es una simplificación del sandbox.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Con un JWT sin firma]]></text>
+      <feedback format="html"><text><![CDATA[No: el sandbox no verifica la firma, pero en QA no se acepta un token sin verificar.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Consultando <code>Consent/$evaluate</code> antes de cada búsqueda]]></text>
+      <feedback format="html"><text><![CDATA[No: $evaluate es un extra didáctico del sandbox.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d3-07</text></name>
+    <questiontext format="html"><text><![CDATA[En un <code>AuditEvent</code>, ¿qué indica <code>outcome</code> = <code>4</code>?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d3-07</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[El acceso fue denegado]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: 0 es éxito y 4 es denegado.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[El acceso fue exitoso]]></text>
+      <feedback format="html"><text><![CDATA[No: éxito es 0.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[La etapa 4 del consentimiento (opt-out)]]></text>
+      <feedback format="html"><text><![CDATA[No: outcome es el resultado de la operación, no la etapa.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Un error del custodio]]></text>
+      <feedback format="html"><text><![CDATA[No: indica una denegación.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d3-08</text></name>
+    <questiontext format="html"><text><![CDATA[¿Cuál de estos elementos existe en el sandbox pero NO en QA?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d3-08</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[<code>Consent/$evaluate</code> y el header <code>X-SIHCE-MCC</code>]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: son extras didácticos del sandbox.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[La búsqueda ITI-67]]></text>
+      <feedback format="html"><text><![CDATA[No: ITI-67 es parte del contrato de la guía.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[La operación <code>$update-sdm</code>]]></text>
+      <feedback format="html"><text><![CDATA[No: es una interacción del federador definida en la guía.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[La respuesta <code>403</code> cuando el MCC deniega]]></text>
+      <feedback format="html"><text><![CDATA[No: es parte del contrato.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="truefalse">
+    <name><text>d3-09</text></name>
+    <questiontext format="html"><text><![CDATA[Si tu script funciona contra el sandbox, ya está listo para QA sin cambios.]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d3-09</idnumber>
+    <answer fraction="0" format="moodle_auto_format"><text>true</text>
+      <feedback format="html"><text><![CDATA[Incorrecto: el sandbox reproduce el contrato, no la infraestructura. En QA hacen falta Canal X-BA, certificados, subsistema habilitado y credenciales, y no existen los extras del sandbox.]]></text></feedback>
+    </answer>
+    <answer fraction="100" format="moodle_auto_format"><text>false</text>
+      <feedback format="html"><text><![CDATA[Correcto: el contrato es el mismo, pero en QA hay que sumar Canal X-BA, certificados, subsistema y credenciales, y no hay modo lenient ni extras didácticos.]]></text></feedback>
+    </answer>
+  </question>
+  <question type="multichoice">
+    <name><text>d3-10</text></name>
+    <questiontext format="html"><text><![CDATA[Tu script del desafío final funciona la primera vez, pero la segunda falla al registrar el documento con <code>409</code>. ¿Qué falta?]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <idnumber>d3-10</idnumber>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="html"><text><![CDATA[Que el identifier del documento sea único en cada ejecución (por ejemplo, con un timestamp)]]></text>
+      <feedback format="html"><text><![CDATA[Correcto: la federación repetida da 200, pero un identifier de documento duplicado da 409.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Federar con un DNI nuevo en cada ejecución]]></text>
+      <feedback format="html"><text><![CDATA[No: la federación repetida es idempotente (200).]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Borrar el Consent antes de empezar]]></text>
+      <feedback format="html"><text><![CDATA[No: el 409 viene del registro del documento.]]></text></feedback>
+    </answer>
+    <answer fraction="0" format="html"><text><![CDATA[Esperar unos segundos y reintentar]]></text>
+      <feedback format="html"><text><![CDATA[No: un 409 no se resuelve reintentando.]]></text></feedback>
+    </answer>
+  </question>
+</quiz>

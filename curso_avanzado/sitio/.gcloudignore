@@ -1,0 +1,6 @@
+# Solo se sube lo que necesita la imagen (public/ se genera y está en .gitignore).
+*
+!Dockerfile
+!nginx.conf
+!public/
+!public/**
