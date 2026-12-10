@@ -7,9 +7,15 @@
  *   node video.js 1                video final con Azure AI Speech (requiere clave)
  *   node video.js                  los tres días
  *   node video.js 2 --slides 4-6   solo esas diapositivas (para probar la voz)
+ *   node video.js --voces          voces es-AR y Multilingual disponibles en la región
  *
  * Azure: AZURE_SPEECH_KEY y AZURE_SPEECH_REGION (p. ej. brazilsouth). Opcionales:
- *   AZURE_SPEECH_VOICE (es-AR-TomasNeural), AZURE_SPEECH_RATE (-4%).
+ *   AZURE_SPEECH_VOICE (en-US-AvaMultilingualNeural; voces es-AR: es-AR-TomasNeural, es-AR-ElenaNeural), AZURE_SPEECH_RATE (-4%),
+ *   AZURE_SPEECH_ENGLISH: cómo decir los términos en inglés de pronunciacion.json:
+ *     lang      en inglés, con <lang xml:lang="en-US"> (solo voces Multilingual; su valor por defecto)
+ *     original  escritos tal cual, la voz decide
+ *     alias     grafía castellana del lexicón (por defecto en voces que no son Multilingual)
+ *   AZURE_SPEECH_LANG: acento del castellano en voces Multilingual (es-AR).
  * Preview: SAY_VOICE (Paulina), SAY_RATE (185 palabras por minuto).
  *
  * Narración: narracion/diaN.md, un bloque "## N · Título" por diapositiva. Marcas: [pausa] o
@@ -55,6 +61,7 @@ function parseArgs(argv) {
     const v = argv[i];
     if (v === '--check') a.mode = 'check';
     else if (v === '--preview') a.mode = 'preview';
+    else if (v === '--voces') a.mode = 'voices';
     else if (v === '--slides') {
       const [from, to] = argv[++i].split('-').map(Number);
       a.slides = [from, to || from];
@@ -81,12 +88,37 @@ function parseNarration(day) {
 /** Texto para subtítulos: sin marcas de pausa. */
 const displayText = (t) => t.replace(/\[pausa(?:\s+[\d.]+)?\]/g, '').replace(/\s+/g, ' ').trim();
 
+const termRegex = (dict) => {
+  const esc = Object.keys(dict).sort((x, y) => y.length - x.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(`(?<![\\p{L}\\p{N}_])(${esc.join('|')})(?![\\p{L}\\p{N}_])`, 'gu');
+};
+
+/**
+ * Devuelve speak(texto, modo) → [{ text, en }]. Primero aplica la lista "castellano" (siglas, códigos);
+ * después separa los términos de la lista "ingles", que según el modo quedan marcados en inglés (lang),
+ * tal cual (original) o reemplazados por su grafía castellana (alias).
+ */
 function loadLexicon() {
   const lex = JSON.parse(fs.readFileSync(path.join(NARR, 'pronunciacion.json'), 'utf8'));
-  const terms = Object.keys(lex).filter((k) => !k.startsWith('_')).sort((x, y) => y.length - x.length);
-  const esc = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const re = new RegExp(`(?<![\\p{L}\\p{N}_])(${esc.join('|')})(?![\\p{L}\\p{N}_])`, 'gu');
-  return (text) => text.replace(re, (m) => lex[m]);
+  const es = lex.castellano || {}, en = lex.ingles || {};
+  const reEs = termRegex(es), reEn = termRegex(en);
+  return (text, mode) => {
+    const t = text.replace(reEs, (m) => es[m]);
+    const out = [];
+    let last = 0;
+    for (const m of t.matchAll(reEn)) {
+      if (m.index > last) out.push({ text: t.slice(last, m.index) });
+      out.push(mode === 'lang' ? { text: m[0], en: true } : { text: mode === 'alias' ? en[m[0]] : m[0] });
+      last = m.index + m[0].length;
+    }
+    if (last < t.length) out.push({ text: t.slice(last) });
+    // Unir fragmentos contiguos en castellano.
+    return out.reduce((acc, x) => {
+      const prev = acc[acc.length - 1];
+      if (prev && !prev.en && !x.en) prev.text += x.text; else acc.push({ ...x });
+      return acc;
+    }, []);
+  };
 }
 
 /** Divide en segmentos de texto y pausas: [{text}|{pause: s}]. */
@@ -172,14 +204,48 @@ function ttsConfig(mode) {
   if (!key || !region) {
     throw new Error('Faltan AZURE_SPEECH_KEY y/o AZURE_SPEECH_REGION. Para un borrador sin clave: --preview');
   }
-  return { engine: 'azure', key, region, voice: process.env.AZURE_SPEECH_VOICE || 'es-AR-TomasNeural', rate: process.env.AZURE_SPEECH_RATE || '-4%' };
+  const voice = process.env.AZURE_SPEECH_VOICE || 'en-US-AvaMultilingualNeural';
+  const multilingual = /Multilingual/i.test(voice);
+  const english = process.env.AZURE_SPEECH_ENGLISH || (multilingual ? 'lang' : 'alias');
+  if (!['lang', 'original', 'alias'].includes(english)) throw new Error('AZURE_SPEECH_ENGLISH debe ser lang, original o alias');
+  if (english === 'lang' && !multilingual) throw new Error(`AZURE_SPEECH_ENGLISH=lang requiere una voz Multilingual (${voice} no lo es)`);
+  return {
+    engine: 'azure', key, region, voice, english,
+    lang: process.env.AZURE_SPEECH_LANG || 'es-AR', // acento del castellano en voces Multilingual
+    rate: process.env.AZURE_SPEECH_RATE || '-4%',
+  };
 }
 
+/** segs: [{ pause } | { tokens: [{ text, en }] }] */
 function ssml(segs, cfg) {
-  const body = segs.map((s) => (s.pause ? `<break time="${Math.round(s.pause * 1000)}ms"/>` : xmlEsc(s.text))).join(' ');
-  const lang = cfg.voice.split('-').slice(0, 2).join('-');
+  const brk = (s) => `<break time="${Math.round(s.pause * 1000)}ms"/>`;
+  let body;
+  if (cfg.english === 'lang') {
+    // Voz Multilingual: cada tramo declara su idioma; el inglés solo en los términos técnicos.
+    body = segs.map((s) => (s.pause ? brk(s) : s.tokens.map((k) =>
+      `<lang xml:lang="${k.en ? 'en-US' : cfg.lang}"><prosody rate="${cfg.rate}">${xmlEsc(k.text)}</prosody></lang>`).join(''))).join('');
+  } else {
+    const txt = segs.map((s) => (s.pause ? brk(s) : xmlEsc(s.tokens.map((k) => k.text).join('')))).join(' ');
+    body = `<prosody rate="${cfg.rate}">${txt}</prosody>`;
+  }
+  const lang = cfg.english === 'lang' ? cfg.lang : cfg.voice.split('-').slice(0, 2).join('-');
   return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${lang}">` +
-    `<voice name="${cfg.voice}"><prosody rate="${cfg.rate}">${body}</prosody></voice></speak>`;
+    `<voice name="${cfg.voice}">${body}</voice></speak>`;
+}
+
+async function listVoices() {
+  const key = process.env.AZURE_SPEECH_KEY, region = process.env.AZURE_SPEECH_REGION;
+  if (!key || !region) throw new Error('Faltan AZURE_SPEECH_KEY y/o AZURE_SPEECH_REGION');
+  const res = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/voices/list`, {
+    headers: { 'Ocp-Apim-Subscription-Key': key, 'User-Agent': 'sihce-curso-video' },
+  });
+  if (!res.ok) throw new Error(`Azure respondió ${res.status} ${res.statusText}`);
+  const voices = await res.json();
+  const show = (v) => `  ${v.ShortName.padEnd(44)} ${v.Gender.padEnd(7)} ${(v.SecondaryLocaleList || []).includes('es-AR') ? 'es-AR ✓' : ''}`;
+  console.log(`Voces es-AR en ${region}:`);
+  voices.filter((v) => v.Locale === 'es-AR').forEach((v) => console.log(show(v)));
+  console.log(`\nVoces Multilingual en ${region} (✓ = admite acento es-AR):`);
+  voices.filter((v) => /Multilingual/.test(v.ShortName) && /^(es|en-US)/.test(v.Locale)).forEach((v) => console.log(show(v)));
 }
 
 async function synthAzure(segs, cfg, file) {
@@ -207,7 +273,7 @@ async function synthAzure(segs, cfg, file) {
 
 function synthSay(segs, cfg, file) {
   // say no entiende SSML: las pausas se insertan con su marca [[slnc ms]].
-  const text = segs.map((s) => (s.pause ? `[[slnc ${Math.round(s.pause * 1000)}]]` : s.text)).join(' ');
+  const text = segs.map((s) => (s.pause ? `[[slnc ${Math.round(s.pause * 1000)}]]` : s.tokens.map((k) => k.text).join(''))).join(' ');
   const aiff = file.replace(/\.wav$/, '.aiff');
   run('say', ['-v', cfg.voice, '-r', cfg.rate, '-o', aiff, text]);
   run('ffmpeg', ['-y', '-v', 'error', '-i', aiff, '-ar', '48000', '-ac', '1', file]);
@@ -215,8 +281,9 @@ function synthSay(segs, cfg, file) {
 }
 
 async function audioFor(day, block, speak, cfg) {
-  const segs = segments(block.text).map((s) => (s.text ? { text: speak(s.text) } : s));
-  const id = sha(JSON.stringify([cfg.engine, cfg.voice, cfg.rate, segs]));
+  const mode = cfg.engine === 'say' ? 'alias' : cfg.english;
+  const segs = segments(block.text).map((s) => (s.text ? { tokens: speak(s.text, mode) } : s));
+  const id = sha(JSON.stringify([cfg.engine, cfg.voice, cfg.rate, cfg.lang, mode, segs]));
   const dir = path.join(CACHE, `dia${day}`, 'audio');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${String(block.n).padStart(2, '0')}-${cfg.engine}-${id}.wav`);
@@ -314,6 +381,7 @@ async function buildVideo(day, blocks, opts) {
 // ------------------------------------------------------------------ main
 (async () => {
   const opts = parseArgs(process.argv.slice(2));
+  if (opts.mode === 'voices') return listVoices();
   let failed = false;
   for (const day of opts.days) {
     console.log(`Día ${day}`);

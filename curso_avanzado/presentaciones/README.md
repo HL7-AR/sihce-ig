@@ -28,7 +28,9 @@ node build.js 2        # solo el día 2
 [`fuente/video.js`](fuente/video.js) convierte cada presentación en un MP4 (1920×1080) con voz en off y subtítulos `.srt`. La salida va a `video/` (no se versiona).
 
 - **Narración:** [`fuente/narracion/diaN.md`](fuente/narracion/), un bloque `## N · Título` por diapositiva, escrita para escucharse (distinta de las notas del docente). `[pausa]` o `[pausa 1.5]` agregan silencio.
-- **Pronunciación:** [`fuente/narracion/pronunciacion.json`](fuente/narracion/pronunciacion.json) dice cómo leer siglas, códigos HTTP y términos en inglés (`DocumentReference` → «dókiument réferens»). Solo afecta al audio.
+- **Pronunciación:** [`fuente/narracion/pronunciacion.json`](fuente/narracion/pronunciacion.json) tiene dos listas, y solo afecta al audio:
+  - `castellano`: siglas y códigos HTTP, que se leen en castellano («409» → «cuatro cero nueve»).
+  - `ingles`: términos técnicos. Con una voz *Multilingual* se pronuncian en inglés dentro de la frase en castellano (`AZURE_SPEECH_ENGLISH=lang`). Con las voces es-AR se dejan tal cual (`original`) o se leen con la grafía castellana del archivo (`alias`).
 - **Requisitos:** ffmpeg, poppler (`pdftoppm`) y Microsoft PowerPoint (exporta las diapositivas a PDF).
 
 ```bash
@@ -41,4 +43,4 @@ node video.js 1 --slides 10-11        # probar voz y pronunciación en pocas dia
 node video.js                         # los tres videos finales
 ```
 
-Opcionales: `AZURE_SPEECH_VOICE` (por defecto `es-AR-TomasNeural`; alternativa `es-AR-ElenaNeural`) y `AZURE_SPEECH_RATE` (`-4%`). El audio queda en caché por contenido (`fuente/.video-cache/`): al corregir una narración solo se vuelve a sintetizar esa diapositiva. Si se agregan o quitan diapositivas en `diaN.js`, hay que actualizar la narración; `--check` avisa si no coinciden.
+`node video.js --voces` lista las voces es-AR y Multilingual de tu región. Opcionales: `AZURE_SPEECH_ENGLISH` (`lang` · `original` · `alias`), `AZURE_SPEECH_LANG` (acento del castellano en voces Multilingual, `es-AR`), `AZURE_SPEECH_VOICE` (por defecto `en-US-AvaMultilingualNeural`, que habla castellano con acento argentino y dice en inglés los términos técnicos; alternativas con voz argentina pura: `es-AR-TomasNeural` y `es-AR-ElenaNeural`, que leen el inglés con la grafía del lexicón) y `AZURE_SPEECH_RATE` (`-4%`). El audio queda en caché por contenido (`fuente/.video-cache/`): al corregir una narración solo se vuelve a sintetizar esa diapositiva. Si se agregan o quitan diapositivas en `diaN.js`, hay que actualizar la narración; `--check` avisa si no coinciden.
